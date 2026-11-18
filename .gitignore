@@ -1,0 +1,19 @@
+.gradle/
+.kotlin/
+build/
+dist/
+.idea/
+*.iml
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Локальные рабочие файлы
+AGENTS.md
+CLAUDE.md
+/.agents/
+/.claude/
+/.codex/
+/.local/
+/openspec/

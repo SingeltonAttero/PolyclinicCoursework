@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: polyclinic
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/polyclinic}
+    username: ${DB_USER:polyclinic}
+    password: ${DB_PASSWORD:polyclinic}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false

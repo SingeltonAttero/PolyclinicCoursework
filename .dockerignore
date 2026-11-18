@@ -1,0 +1,15 @@
+.git
+.gradle
+.kotlin
+build
+dist
+.idea
+.env*
+docs
+openspec
+.local
+.agents
+.claude
+.codex
+AGENTS.md
+CLAUDE.md
