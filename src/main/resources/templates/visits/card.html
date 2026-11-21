@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Приём · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main th:object="${visit}">
+        <p class="status" th:if="${visitStatus != null}" th:text="${visitStatus}" role="status"></p>
+        <p class="error-summary" th:if="${visitError != null}" th:text="${visitError}" role="alert"></p>
+        <h1 th:text="|Приём № *{id}|"></h1>
+        <p class="intro" th:text="*{#temporals.format(occurredAt, 'dd.MM.yyyy, HH:mm')}"></p>
+        <section class="panel" aria-label="Сведения о приёме">
+            <dl class="details">
+                <div>
+                    <dt>Пациент</dt>
+                    <dd><a th:href="@{/patients/{id}(id=*{patient.id})}" th:text="*{patient.fullName}"></a></dd>
+                </div>
+                <div>
+                    <dt>Врач</dt>
+                    <dd th:text="*{doctor.fullName}"></dd>
+                </div>
+                <div class="field-full">
+                    <dt>Жалобы</dt>
+                    <dd class="multiline" th:text="*{complaints ?: 'Не указаны'}"></dd>
+                </div>
+            </dl>
+            <div class="actions">
+                <a class="button" th:href="@{/patients/{id}(id=*{patient.id})}">К карточке пациента</a>
+                <a class="secondary-link" th:href="@{/visits/{id}/edit(id=*{id})}">Редактировать приём</a>
+                <a class="secondary-link" th:href="@{/visits/{id}/delete(id=*{id})}">Удалить приём</a>
+            </div>
+        </section>
+        <section class="panel history-panel" aria-labelledby="diagnoses-title">
+            <div class="inline-actions history-heading">
+                <h2 id="diagnoses-title">Диагнозы</h2>
+                <a class="button" th:href="@{/visits/{visitId}/diagnoses/new(visitId=*{id})}">Добавить диагноз</a>
+            </div>
+            <p class="field-hint" th:if="${diagnoses.isEmpty()}">К приёму ещё не добавлены диагнозы.</p>
+            <ul class="outcome-list" th:unless="${diagnoses.isEmpty()}">
+                <li th:each="entry : ${diagnoses}">
+                    <p th:text="${entry.diagnosis.name}"></p>
+                    <form method="post" th:action="@{/visits/{visitId}/diagnoses/{id}/remove(visitId=${visit.id},id=${entry.id})}">
+                        <button type="submit" class="secondary-link link-button"
+                                th:attr="aria-label=|Убрать диагноз ${entry.diagnosis.name}|">Убрать</button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+        <section class="panel history-panel" aria-labelledby="prescriptions-title">
+            <div class="inline-actions history-heading">
+                <h2 id="prescriptions-title">Назначения</h2>
+                <a class="button" th:href="@{/visits/{visitId}/prescriptions/new(visitId=*{id})}">Добавить назначение</a>
+            </div>
+            <p class="field-hint" th:if="${prescriptions.isEmpty()}">К приёму ещё не добавлены назначения.</p>
+            <ul class="outcome-list" th:unless="${prescriptions.isEmpty()}">
+                <li th:each="entry : ${prescriptions}">
+                    <div>
+                        <p class="multiline" th:text="${entry.instructions}"></p>
+                        <p class="field-hint" th:if="${entry.startsOn != null or entry.endsOn != null}">
+                            <span th:if="${entry.startsOn != null}" th:text="|С ${#temporals.format(entry.startsOn, 'dd.MM.yyyy')}|"></span>
+                            <span th:if="${entry.endsOn != null}" th:text="|${entry.startsOn == null ? 'По' : 'по'} ${#temporals.format(entry.endsOn, 'dd.MM.yyyy')}|"></span>
+                        </p>
+                        <p class="field-hint" th:if="${entry.analysisType != null}" th:text="${entry.analysisType.name}"></p>
+                    </div>
+                    <div class="inline-actions">
+                        <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/edit(visitId=${visit.id},id=${entry.id})}">Редактировать</a>
+                        <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/delete(visitId=${visit.id},id=${entry.id})}">Удалить назначение</a>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${kind.title} · Поликлиника|">Справочник · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 th:text="${entryId == null ? kind.createLabel : 'Изменить запись'}"></h1>
+        <p class="intro" th:text="|Справочник «${kind.title}»|"></p>
+        <form class="panel" method="post" th:object="${directoryForm}" autocomplete="off" novalidate
+              th:action="${entryId == null} ? @{/directories/{slug}(slug=${kind.slug})} : @{/directories/{slug}/{id}/edit(slug=${kind.slug},id=${entryId})}">
+            <section class="error-summary" th:if="${#fields.hasErrors('*')}" tabindex="-1" autofocus
+                     role="alert" aria-labelledby="error-title">
+                <h2 id="error-title">Проверьте данные</h2>
+                <ul>
+                    <li th:each="error : ${#fields.detailedErrors()}">
+                        <a th:href="|#${error.fieldName}|" th:text="${error.message}"></a>
+                    </li>
+                </ul>
+            </section>
+            <div class="field-grid" th:switch="${kind.slug}">
+                <th:block th:case="'departments'">
+                    <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 100)}"></div>
+                    <div th:replace="~{directories/fragments :: input('floor', 'Этаж', 'number', true, null)}"></div>
+                </th:block>
+                <th:block th:case="'rooms'">
+                    <div th:replace="~{directories/fragments :: input('number', 'Номер кабинета', 'text', true, 20)}"></div>
+                    <div th:replace="~{directories/fragments :: selection('departmentId', 'Отделение', 'Выберите отделение', ${departments})}"></div>
+                    <p th:if="${departments.isEmpty()}"><a th:href="@{/directories/departments/new}">Сначала добавьте отделение</a>.</p>
+                </th:block>
+                <th:block th:case="'specialties'">
+                    <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 100)}"></div>
+                    <div th:replace="~{directories/fragments :: paragraph('description', 'Описание', true)}"></div>
+                </th:block>
+                <th:block th:case="'diagnoses'">
+                    <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 255)}"></div>
+                    <div th:replace="~{directories/fragments :: paragraph('comment', 'Комментарий (необязательно)', false)}"></div>
+                </th:block>
+                <th:block th:case="'analysis-types'">
+                    <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 255)}"></div>
+                    <div th:replace="~{directories/fragments :: paragraph('description', 'Описание', true)}"></div>
+                </th:block>
+                <th:block th:case="'doctors'">
+                    <div th:replace="~{directories/fragments :: input('lastName', 'Фамилия', 'text', true, 50)}"></div>
+                    <div th:replace="~{directories/fragments :: input('firstName', 'Имя', 'text', true, 50)}"></div>
+                    <div th:replace="~{directories/fragments :: input('patronymic', 'Отчество (необязательно)', 'text', false, 50)}"></div>
+                    <div th:replace="~{directories/fragments :: input('phone', 'Телефон (необязательно)', 'tel', false, 20)}"></div>
+                    <div th:replace="~{directories/fragments :: selection('specialtyId', 'Специальность', 'Выберите специальность', ${specialties})}"></div>
+                    <div th:replace="~{directories/fragments :: selection('roomId', 'Кабинет', 'Выберите кабинет', ${rooms})}"></div>
+                    <p th:if="${specialties.isEmpty()}"><a th:href="@{/directories/specialties/new}">Сначала добавьте специальность</a>.</p>
+                    <p th:if="${rooms.isEmpty()}"><a th:href="@{/directories/rooms/new}">Сначала добавьте кабинет</a>.</p>
+                </th:block>
+            </div>
+            <div class="actions">
+                <button class="button" type="submit">Сохранить</button>
+                <a class="secondary-link" th:href="@{/directories/{slug}(slug=${kind.slug})}">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

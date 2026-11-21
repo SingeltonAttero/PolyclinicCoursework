@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Справочники · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 class="directory-heading">Справочники</h1>
+        <ul class="directory-grid" aria-label="Доступные справочники">
+            <li th:each="kind : ${directories}">
+                <a class="panel directory-tile" th:href="@{/directories/{slug}(slug=${kind.slug})}"
+                   th:text="${kind.title}"></a>
+            </li>
+        </ul>
+    </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<nav class="directory-nav" th:fragment="navigation" aria-label="Справочники">
+    <a th:each="directory : ${directories}"
+       th:href="@{/directories/{slug}(slug=${directory.slug})}" th:text="${directory.title}"
+       th:attr="aria-current=${directory == kind ? 'page' : null}"></a>
+</nav>
+
+<div class="field" th:fragment="input(field, label, type, required, length)"
+     th:with="invalid=${#fields.hasErrors(field)}">
+    <label th:for="${field}" th:text="${label}"></label>
+    <input th:type="${type}" th:field="*{__${field}__}" th:required="${required}" th:maxlength="${length}"
+           th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? field + '-error' : null}">
+    <p class="field-error" th:id="|${field}-error|" th:if="${invalid}" th:errors="*{__${field}__}"></p>
+</div>
+
+<div class="field field-full" th:fragment="paragraph(field, label, required)"
+     th:with="invalid=${#fields.hasErrors(field)}">
+    <label th:for="${field}" th:text="${label}"></label>
+    <textarea th:field="*{__${field}__}" th:required="${required}" maxlength="255" rows="3"
+              th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? field + '-error' : null}"></textarea>
+    <p class="field-error" th:id="|${field}-error|" th:if="${invalid}" th:errors="*{__${field}__}"></p>
+</div>
+
+<div class="field" th:fragment="selection(field, label, prompt, options)"
+     th:with="invalid=${#fields.hasErrors(field)}">
+    <label th:for="${field}" th:text="${label}"></label>
+    <select th:field="*{__${field}__}" required
+            th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? field + '-error' : null}">
+        <option value="" th:text="${prompt}"></option>
+        <option th:each="entry : ${options}" th:value="${entry.id}"
+                th:text="${entry.detail.isEmpty() ? entry.title : entry.title + ' · ' + entry.detail}"></option>
+    </select>
+    <p class="field-error" th:id="|${field}-error|" th:if="${invalid}" th:errors="*{__${field}__}"></p>
+</div>

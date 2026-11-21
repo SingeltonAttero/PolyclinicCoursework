@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${kind.title} · Поликлиника|">Справочник · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <a class="secondary-link" th:href="@{/directories}">Все справочники</a>
+        <nav th:replace="~{directories/fragments :: navigation}"></nav>
+        <p class="status" role="status" th:if="${directoryStatus != null}" th:text="${directoryStatus}"></p>
+        <p class="error-summary" role="alert" th:if="${directoryError != null}" th:text="${directoryError}"></p>
+        <div class="page-heading">
+            <h1 id="directory-title" th:text="${kind.title}"></h1>
+            <a class="button" th:href="@{/directories/{slug}/new(slug=${kind.slug})}" th:text="${kind.createLabel}"></a>
+        </div>
+        <section class="panel" aria-labelledby="directory-title">
+            <p th:if="${entries.isEmpty()}">В справочнике пока нет записей.</p>
+            <ul class="outcome-list directory-list" th:unless="${entries.isEmpty()}">
+                <li th:each="entry : ${entries}">
+                    <div>
+                        <p class="directory-entry-title" th:text="${entry.title}"></p>
+                        <p class="field-hint" th:unless="${entry.detail.isEmpty()}" th:text="${entry.detail}"></p>
+                    </div>
+                    <div class="inline-actions">
+                        <a class="secondary-link" th:href="@{/directories/{slug}/{id}/edit(slug=${kind.slug},id=${entry.id})}"
+                           th:attr="aria-label=|Изменить ${entry.title}|">Изменить</a>
+                        <a class="secondary-link" th:href="@{/directories/{slug}/{id}/delete(slug=${kind.slug},id=${entry.id})}"
+                           th:attr="aria-label=|Удалить ${entry.title}|">Удалить</a>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,283 @@
+:root {
+    color-scheme: light;
+    --background: #f2f7f7;
+    --surface: #fff;
+    --ink: #182d38;
+    --muted: #465f69;
+    --line: #d3e0e3;
+    --input-line: #7f969e;
+    --accent: #0b655e;
+    --accent-hover: #074841;
+    --focus: #006da3;
+    --error: #a0212c;
+    --error-background: #fff3f3;
+
+    font: 100%/1.5 system-ui, sans-serif;
+    background: var(--background);
+    color: var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+.header-inner, main {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.header-inner { padding-block: 0.5rem; }
+
+.brand {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+main { padding-block: clamp(1.75rem, 5vw, 3.5rem); }
+h1, h2, p { margin: 0; }
+
+h1 {
+    font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+}
+
+.intro { margin-block: 0.6rem 1.5rem; color: var(--muted); }
+
+.panel {
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow: 0 3px 10px #182d380a;
+}
+
+.home-panel { border-top: 4px solid var(--accent); padding-block: clamp(1.5rem, 6vw, 3rem); }
+
+fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+fieldset + fieldset { margin-top: 1.65rem; }
+legend { padding: 0; margin-bottom: 0.85rem; font-size: 1.125rem; font-weight: 700; }
+
+.field-grid, .details { display: grid; gap: 1rem 1.25rem; }
+.field-full { grid-column: 1 / -1; }
+label, dt { display: block; margin-bottom: 0.3rem; font-weight: 600; }
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.7rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--input-line);
+    border-radius: 0.45rem;
+}
+
+textarea { resize: vertical; }
+:is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error); }
+.field-error { color: var(--error); margin-top: 0.35rem; }
+.field-hint { color: var(--muted); margin-top: 0.5rem; }
+
+.error-summary {
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--error);
+    border-radius: 0.45rem;
+    background: var(--error-background);
+    color: var(--error);
+}
+
+.error-summary h2 { font-size: 1.125rem; }
+.error-summary ul { margin: 0.3rem 0 0; padding-inline-start: 1.25rem; }
+.error-summary a { color: inherit; }
+
+.actions, .inline-actions, .page-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+.actions {
+    padding-top: 1.25rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.page-heading { justify-content: space-between; margin-bottom: 1.5rem; }
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem 0.75rem;
+}
+
+.search-field { flex: 1 1 16rem; min-width: 0; }
+
+.patient-table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.patient-table th, .patient-table td {
+    padding: 0.65rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.patient-table th:last-child { width: 9rem; }
+.patient-table tbody tr:last-child td { border-bottom: 0; }
+.patient-link { display: block; overflow-wrap: anywhere; font-weight: 650; }
+.card-number { display: block; font-size: 0.875rem; color: var(--muted); }
+.empty-state { margin-top: 1.5rem; color: var(--muted); }
+
+.print-actions { margin-bottom: 1.5rem; }
+.report-period { margin-top: 0.7rem; }
+.report-meta { margin-block: 0.35rem 1.1rem; color: var(--muted); }
+.report-history { margin-top: 1.8rem; }
+.report-history h2 { font-size: 1.25rem; }
+.report-table-scroll { margin-top: 0.75rem; overflow-x: auto; }
+.report-table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+    text-align: left;
+}
+.report-table th, .report-table td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.report-table thead { background: var(--background); }
+.report-datetime { width: 10.5rem; white-space: nowrap; }
+.doctor-totals { min-width: 0; }
+.doctor-totals th:last-child, .doctor-totals td:last-child {
+    width: 8rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.directory-heading { margin-bottom: 1.5rem; }
+.directory-grid {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.directory-tile { display: block; font-size: 1.15rem; font-weight: 650; }
+.directory-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.5rem 1.5rem; }
+.directory-nav a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    background: var(--surface);
+}
+.directory-nav [aria-current="page"] { color: var(--surface); background: var(--accent); text-decoration: none; }
+.directory-list { margin-top: 0; }
+.directory-list li { display: grid; grid-template-columns: minmax(0, 1fr); }
+.directory-list li:first-child { border-top: 0; }
+.directory-entry-title { font-size: 1.125rem; font-weight: 650; overflow-wrap: anywhere; }
+
+.button, .secondary-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    font-weight: 650;
+}
+
+.button {
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    color: white;
+    background: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:not(:disabled):hover { background: var(--accent-hover); }
+.button:disabled { background: var(--line); color: var(--muted); cursor: default; }
+.danger-button { background: var(--error); }
+.danger-button:not(:disabled):hover { background: #761923; }
+
+.status {
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 1rem;
+    border-radius: 0.45rem;
+    background: #dff2e9;
+    color: #175641;
+}
+
+.patient-name { font-size: clamp(1.3rem, 4vw, 1.75rem); overflow-wrap: anywhere; }
+.details { margin: 1.1rem 0 0; }
+.details dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.multiline { white-space: pre-wrap; }
+
+.history-panel { margin-top: 1rem; }
+.history-heading { justify-content: space-between; }
+.history-heading h2 { font-size: 1.25rem; }
+.visit-history, .outcome-list { margin: 1rem 0 0; padding: 0; list-style: none; }
+.visit-history li, .outcome-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.outcome-list li { justify-content: space-between; align-items: center; }
+.outcome-list li > div { min-width: 0; }
+.link-button {
+    padding: 0;
+    border: 0;
+    color: var(--accent);
+    background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+@media (min-width: 36rem) {
+    .field-grid, .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .directory-list li { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+@media (max-width: 30rem) {
+    .search-field { flex-basis: 100%; }
+    .patient-table th:last-child { width: 7rem; }
+}
+
+@media screen and (max-width: 36rem) {
+    .report-table { min-width: 0; table-layout: fixed; }
+    .report-table th, .report-table td { padding-inline: 0.4rem; }
+    .report-datetime { width: 35%; white-space: normal; }
+}

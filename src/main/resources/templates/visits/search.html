@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Поиск приёмов · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <div class="page-heading">
+            <h1>Приёмы за период</h1>
+            <div class="inline-actions">
+                <a class="secondary-link" th:href="@{/reports/doctor-visits}">Приёмы по врачам</a>
+                <a class="secondary-link" th:href="@{/visits/new}">Добавить приём</a>
+            </div>
+        </div>
+        <form class="panel" method="get" th:action="@{/visits}" th:object="${period}" novalidate>
+            <input type="hidden" name="search" value="true">
+            <section class="error-summary" th:if="${#fields.hasErrors('*')}" tabindex="-1" autofocus
+                     role="alert" aria-labelledby="error-title">
+                <h2 id="error-title">Проверьте даты</h2>
+                <ul>
+                    <li th:each="error : ${#fields.detailedErrors()}">
+                        <a th:href="|#${error.fieldName}|" th:text="${error.message}"></a>
+                    </li>
+                </ul>
+            </section>
+            <div class="field-grid">
+                <div class="field">
+                    <label for="from">Дата начала</label>
+                    <input type="date" th:field="*{from}" required min="0001-01-01" max="9999-12-31"
+                           th:attr="aria-invalid=${#fields.hasErrors('from') ? 'true' : null},aria-describedby=${#fields.hasErrors('from') ? 'from-error' : null}">
+                    <p class="field-error" id="from-error" th:if="${#fields.hasErrors('from')}" th:errors="*{from}"></p>
+                </div>
+                <div class="field">
+                    <label for="to">Дата окончания</label>
+                    <input type="date" th:field="*{to}" required min="0001-01-01" max="9999-12-31"
+                           th:attr="aria-invalid=${#fields.hasErrors('to') ? 'true' : null},aria-describedby=${#fields.hasErrors('to') ? 'to-error' : null}">
+                    <p class="field-error" id="to-error" th:if="${#fields.hasErrors('to')}" th:errors="*{to}"></p>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="button" type="submit">Найти приёмы</button>
+                <a class="secondary-link" th:href="@{/visits}">Сбросить</a>
+            </div>
+        </form>
+        <section class="panel history-panel" th:if="${matches != null}" aria-labelledby="results-title">
+            <div class="inline-actions history-heading">
+                <h2 id="results-title" th:text="|Найдено приёмов — ${matches.size()}|"></h2>
+                <a class="secondary-link" th:href="@{/reports/visits(from=${period.from},to=${period.to})}">Печатный отчёт</a>
+            </div>
+            <p class="field-hint" th:if="${matches.isEmpty()}">За этот период приёмов нет.</p>
+            <div th:unless="${matches.isEmpty()}">
+                <div th:replace="~{reports/fragments :: journal(matches=${matches})}"></div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

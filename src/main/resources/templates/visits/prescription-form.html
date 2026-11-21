@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${prescriptionId == null ? 'Новое назначение · Поликлиника' : 'Редактирование назначения · Поликлиника'}">Назначение · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 th:text="${prescriptionId == null ? 'Новое назначение' : 'Редактирование назначения'}">Назначение</h1>
+        <p class="intro" th:text="|Приём № ${visit.id} · ${visit.patient.fullName}|"></p>
+        <form class="panel" method="post" th:object="${prescriptionForm}"
+              th:action="${prescriptionId == null} ? @{/visits/{visitId}/prescriptions(visitId=${visit.id})} : @{/visits/{visitId}/prescriptions/{id}/edit(visitId=${visit.id},id=${prescriptionId})}"
+              autocomplete="off" novalidate>
+            <section class="error-summary" th:if="${#fields.hasErrors('*')}" tabindex="-1" autofocus
+                     role="alert" aria-labelledby="error-title">
+                <h2 id="error-title">Проверьте данные</h2>
+                <ul>
+                    <li th:each="error : ${#fields.detailedErrors()}">
+                        <a th:href="|#${error.fieldName}|" th:text="${error.message}"></a>
+                    </li>
+                </ul>
+            </section>
+
+            <div class="field-grid">
+                <div class="field field-full">
+                    <label for="instructions">Текст назначения</label>
+                    <textarea th:field="*{instructions}" required maxlength="255" rows="3"
+                              th:attr="aria-invalid=${#fields.hasErrors('instructions') ? 'true' : null},aria-describedby=${#fields.hasErrors('instructions') ? 'instructions-error' : null}"></textarea>
+                    <p class="field-error" id="instructions-error" th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}"></p>
+                </div>
+                <div class="field">
+                    <label for="startsOn">Дата начала (необязательно)</label>
+                    <input type="date" th:field="*{startsOn}" min="0001-01-01" max="9999-12-31"
+                           th:attr="aria-invalid=${#fields.hasErrors('startsOn') ? 'true' : null},aria-describedby=${#fields.hasErrors('startsOn') ? 'startsOn-error' : null}">
+                    <p class="field-error" id="startsOn-error" th:if="${#fields.hasErrors('startsOn')}" th:errors="*{startsOn}"></p>
+                </div>
+                <div class="field">
+                    <label for="endsOn">Дата окончания (необязательно)</label>
+                    <input type="date" th:field="*{endsOn}" min="0001-01-01" max="9999-12-31"
+                           th:attr="aria-invalid=${#fields.hasErrors('endsOn') ? 'true' : null},aria-describedby=${#fields.hasErrors('endsOn') ? 'endsOn-error' : null}">
+                    <p class="field-error" id="endsOn-error" th:if="${#fields.hasErrors('endsOn')}" th:errors="*{endsOn}"></p>
+                </div>
+                <div class="field field-full">
+                    <label for="analysisTypeId">Вид анализа (необязательно)</label>
+                    <select th:field="*{analysisTypeId}"
+                            th:attr="aria-invalid=${#fields.hasErrors('analysisTypeId') ? 'true' : null},aria-describedby=${#fields.hasErrors('analysisTypeId') ? 'analysisTypeId-error' : null}">
+                        <option value="">Без анализа</option>
+                        <option th:each="analysis : ${analysisTypes}" th:value="${analysis.id}" th:text="${analysis.name}"></option>
+                    </select>
+                    <p class="field-error" id="analysisTypeId-error" th:if="${#fields.hasErrors('analysisTypeId')}" th:errors="*{analysisTypeId}"></p>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="button" type="submit">Сохранить назначение</button>
+                <a class="secondary-link" th:href="@{/visits/{id}(id=${visit.id})}">К приёму</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

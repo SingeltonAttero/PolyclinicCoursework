@@ -5,6 +5,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-polyclinic}
       DB_USER: ${DB_USER:-polyclinic}
       DB_PASSWORD: ${DB_PASSWORD:-polyclinic}
+      CLINIC_TIME_ZONE: ${CLINIC_TIME_ZONE:-Europe/Kaliningrad}
     ports:
       - "127.0.0.1:${APP_PORT:-8088}:8080"
     depends_on:

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${patientId == null ? 'Новый пациент · Поликлиника' : 'Редактирование пациента · Поликлиника'}">Новый пациент · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 th:text="${patientId == null ? 'Новый пациент' : 'Редактирование пациента'}">Новый пациент</h1>
+        <p class="intro">Укажите фамилию и имя. Остальные поля можно оставить пустыми.</p>
+
+        <form class="panel" method="post" th:object="${patientForm}"
+              th:action="${patientId == null} ? @{/patients} : @{/patients/{id}/edit(id=${patientId})}"
+              autocomplete="off" novalidate>
+            <section class="error-summary" th:if="${#fields.hasErrors('*')}" tabindex="-1" autofocus
+                     role="alert" aria-labelledby="error-title">
+                <h2 id="error-title">Проверьте данные</h2>
+                <ul>
+                    <li th:each="error : ${#fields.detailedErrors()}">
+                        <a th:href="|#${error.fieldName}|" th:text="${error.message}"></a>
+                    </li>
+                </ul>
+            </section>
+
+            <fieldset>
+                <legend>Данные пациента</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="lastName">Фамилия</label>
+                        <input type="text" th:field="*{lastName}" required maxlength="50"
+                               th:attr="aria-invalid=${#fields.hasErrors('lastName') ? 'true' : null},aria-describedby=${#fields.hasErrors('lastName') ? 'lastName-error' : null}">
+                        <p class="field-error" id="lastName-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="firstName">Имя</label>
+                        <input type="text" th:field="*{firstName}" required maxlength="50"
+                               th:attr="aria-invalid=${#fields.hasErrors('firstName') ? 'true' : null},aria-describedby=${#fields.hasErrors('firstName') ? 'firstName-error' : null}">
+                        <p class="field-error" id="firstName-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="patronymic">Отчество</label>
+                        <input type="text" th:field="*{patronymic}" maxlength="50"
+                               th:attr="aria-invalid=${#fields.hasErrors('patronymic') ? 'true' : null},aria-describedby=${#fields.hasErrors('patronymic') ? 'patronymic-error' : null}">
+                        <p class="field-error" id="patronymic-error" th:if="${#fields.hasErrors('patronymic')}" th:errors="*{patronymic}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="birthDate">Дата рождения</label>
+                        <input type="date" th:field="*{birthDate}" min="0001-01-01"
+                               th:attr="aria-invalid=${#fields.hasErrors('birthDate') ? 'true' : null},aria-describedby=${#fields.hasErrors('birthDate') ? 'birthDate-error' : null}">
+                        <p class="field-error" id="birthDate-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Контакты и полис</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" th:field="*{phone}" maxlength="20"
+                               th:attr="aria-invalid=${#fields.hasErrors('phone') ? 'true' : null},aria-describedby=${#fields.hasErrors('phone') ? 'phone-error' : null}">
+                        <p class="field-error" id="phone-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="policyNumber">Номер полиса</label>
+                        <input type="text" th:field="*{policyNumber}" maxlength="30"
+                               th:attr="aria-invalid=${#fields.hasErrors('policyNumber') ? 'true' : null},aria-describedby=${#fields.hasErrors('policyNumber') ? 'policyNumber-error' : null}">
+                        <p class="field-error" id="policyNumber-error" th:if="${#fields.hasErrors('policyNumber')}" th:errors="*{policyNumber}"></p>
+                    </div>
+                    <div class="field field-full">
+                        <label for="address">Адрес</label>
+                        <input type="text" th:field="*{address}" maxlength="255"
+                               th:attr="aria-invalid=${#fields.hasErrors('address') ? 'true' : null},aria-describedby=${#fields.hasErrors('address') ? 'address-error' : null}">
+                        <p class="field-error" id="address-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="actions">
+                <button class="button" type="submit">Сохранить карточку</button>
+                <a class="secondary-link" th:href="${patientId == null} ? @{/patients} : @{/patients/{id}(id=${patientId})}">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<div class="report-table-scroll" th:fragment="journal(matches)" tabindex="0" role="region" aria-label="Список приёмов">
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th scope="col" class="report-datetime">Дата и время</th>
+                <th scope="col">Пациент</th>
+                <th scope="col">Врач</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="visit : ${matches}">
+                <td class="report-datetime">
+                    <a th:href="@{/visits/{id}(id=${visit.id})}" th:text="${#temporals.format(visit.occurredAt, 'dd.MM.yyyy, HH:mm')}"></a>
+                </td>
+                <td th:text="${visit.patient.fullName}"></td>
+                <td th:text="${visit.doctor.fullName}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

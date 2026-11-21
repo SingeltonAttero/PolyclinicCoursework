@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Приёмы по врачам · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <div class="page-heading">
+            <h1 id="doctor-visits-title">Приёмы по врачам</h1>
+            <a class="secondary-link" th:href="@{/visits}">Поиск приёмов</a>
+        </div>
+        <section class="panel" aria-labelledby="doctor-visits-title">
+            <p class="field-hint" th:if="${doctorTotals.isEmpty()}">В справочнике пока нет врачей.</p>
+            <table class="report-table doctor-totals" th:unless="${doctorTotals.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th scope="col">Врач</th>
+                        <th scope="col">Всего приёмов</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="doctor : ${doctorTotals}">
+                        <td>
+                            <span th:text="${doctor.fullName}"></span>
+                            <span class="card-number" th:text="|Врач № ${doctor.doctorId}|"></span>
+                        </td>
+                        <td th:text="${doctor.visitCount}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

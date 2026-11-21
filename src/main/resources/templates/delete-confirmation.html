@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление записи · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 class="directory-heading" th:text="${confirmation.title}"></h1>
+        <p class="intro" th:if="${confirmation.context != null}" th:text="${confirmation.context}"></p>
+        <section class="panel" aria-labelledby="record-title">
+            <h2 class="directory-entry-title multiline" id="record-title" th:text="${confirmation.subject}"></h2>
+            <p class="field-hint" th:if="${confirmation.detail != null}" th:text="${confirmation.detail}"></p>
+            <form class="actions" method="post" th:action="@{${confirmation.action}}">
+                <button class="button danger-button" type="submit">Подтвердить удаление</button>
+                <a class="secondary-link" th:href="@{${confirmation.cancelUrl}}">Отмена</a>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

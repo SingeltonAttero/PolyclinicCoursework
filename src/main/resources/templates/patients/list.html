@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пациенты · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <p class="status" th:if="${patientStatus != null}" th:text="${patientStatus}" role="status"></p>
+        <div class="page-heading">
+            <h1 id="directory-title">Пациенты</h1>
+            <a class="button" th:href="@{/patients/new}">Добавить пациента</a>
+        </div>
+
+        <section class="panel" aria-labelledby="directory-title">
+            <form class="search-form" method="get" th:action="@{/patients}" role="search">
+                <div class="search-field">
+                    <label for="surname">Поиск по фамилии</label>
+                    <input id="surname" name="surname" type="search" maxlength="50" th:value="${surname}">
+                </div>
+                <button class="button" type="submit">Найти</button>
+                <a class="secondary-link" th:if="${!surname.isEmpty()}" th:href="@{/patients}">Сбросить</a>
+            </form>
+
+            <table class="patient-table" th:if="${!patients.isEmpty()}" aria-label="Список пациентов">
+                <thead>
+                    <tr>
+                        <th scope="col">Пациент</th>
+                        <th scope="col">Дата рождения</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="patient : ${patients}" th:object="${patient}">
+                        <td>
+                            <a class="patient-link" th:href="@{/patients/{id}(id=*{id})}" th:text="*{fullName}"></a>
+                            <span class="card-number" th:text="|Карточка № *{id}|"></span>
+                        </td>
+                        <td th:text="*{birthDate != null ? #temporals.format(birthDate, 'dd.MM.yyyy') : 'Не указана'}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="empty-state" th:if="${patients.isEmpty() and surname.isEmpty()}">Список пока пуст. Добавьте первого пациента.</p>
+            <p class="empty-state" th:if="${patients.isEmpty() and !surname.isEmpty()}">Пациенты не найдены. Проверьте начало фамилии или сбросьте поиск.</p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Добавить диагноз · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1>Добавить диагноз</h1>
+        <p class="intro" th:text="|Приём № ${visit.id} · ${visit.patient.fullName}|"></p>
+        <form class="panel" method="post" th:action="@{/visits/{visitId}/diagnoses(visitId=${visit.id})}"
+              th:object="${visitDiagnosisForm}" novalidate>
+            <label for="diagnosisId">Диагноз</label>
+            <select th:field="*{diagnosisId}" required th:autofocus="${#fields.hasErrors('diagnosisId')}"
+                    th:attr="aria-invalid=${#fields.hasErrors('diagnosisId') ? 'true' : null},aria-describedby=${#fields.hasErrors('diagnosisId') ? 'diagnosisId-error' : null}">
+                <option value="">Выберите диагноз</option>
+                <option th:each="diagnosis : ${diagnoses}" th:value="${diagnosis.id}" th:text="${diagnosis.name}"></option>
+            </select>
+            <p class="field-error" id="diagnosisId-error" th:if="${#fields.hasErrors('diagnosisId')}" th:errors="*{diagnosisId}" role="alert"></p>
+            <p class="field-hint" th:if="${diagnoses.isEmpty()}">В справочнике пока нет диагнозов.</p>
+            <div class="actions">
+                <button class="button" type="submit" th:disabled="${diagnoses.isEmpty()}">Добавить диагноз</button>
+                <a class="secondary-link" th:href="@{/visits/{id}(id=${visit.id})}">К приёму</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${visitId == null ? 'Новый приём · Поликлиника' : 'Редактирование приёма · Поликлиника'}">Приём · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 th:text="${visitId == null ? 'Новый приём' : 'Редактирование приёма'}"></h1>
+        <p class="intro">Укажите дату и время состоявшегося приёма в местном времени поликлиники.</p>
+        <form class="panel" method="post" th:object="${visitForm}"
+              th:action="${visitId == null} ? @{/visits} : @{/visits/{id}/edit(id=${visitId})}"
+              autocomplete="off" novalidate>
+            <section class="error-summary" th:if="${#fields.hasErrors('*')}" tabindex="-1" autofocus
+                     role="alert" aria-labelledby="error-title">
+                <h2 id="error-title">Проверьте данные</h2>
+                <ul>
+                    <li th:each="error : ${#fields.detailedErrors()}">
+                        <a th:href="|#${error.fieldName}|" th:text="${error.message}"></a>
+                    </li>
+                </ul>
+            </section>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="patientId">Пациент</label>
+                    <select th:field="*{patientId}" required
+                            th:attr="aria-invalid=${#fields.hasErrors('patientId') ? 'true' : null},aria-describedby=${#fields.hasErrors('patientId') ? 'patientId-error' : null}">
+                        <option value="">Выберите пациента</option>
+                        <option th:each="patient : ${patients}" th:value="${patient.id}"
+                                th:text="|${patient.fullName} · № ${patient.id}|"></option>
+                    </select>
+                    <p class="field-error" id="patientId-error" th:if="${#fields.hasErrors('patientId')}" th:errors="*{patientId}"></p>
+                    <p class="field-hint" th:if="${patients.isEmpty()}"><a th:href="@{/patients/new}">Сначала добавьте пациента</a>.</p>
+                </div>
+                <div class="field">
+                    <label for="doctorId">Врач</label>
+                    <select th:field="*{doctorId}" required
+                            th:attr="aria-invalid=${#fields.hasErrors('doctorId') ? 'true' : null},aria-describedby=${#fields.hasErrors('doctorId') ? 'doctorId-error' : null}">
+                        <option value="">Выберите врача</option>
+                        <option th:each="doctor : ${doctors}" th:value="${doctor.id}"
+                                th:text="|${doctor.fullName} · № ${doctor.id}|"></option>
+                    </select>
+                    <p class="field-error" id="doctorId-error" th:if="${#fields.hasErrors('doctorId')}" th:errors="*{doctorId}"></p>
+                    <p class="field-hint" th:if="${doctors.isEmpty()}">В справочнике пока нет врачей.</p>
+                </div>
+                <div class="field">
+                    <label for="occurredAt">Дата и время приёма</label>
+                    <input type="datetime-local" th:field="*{occurredAt}" required min="0001-01-01T00:00" step="60"
+                           th:attr="aria-invalid=${#fields.hasErrors('occurredAt') ? 'true' : null},aria-describedby=${#fields.hasErrors('occurredAt') ? 'occurredAt-error' : null}">
+                    <p class="field-error" id="occurredAt-error" th:if="${#fields.hasErrors('occurredAt')}" th:errors="*{occurredAt}"></p>
+                </div>
+                <div class="field field-full">
+                    <label for="complaints">Жалобы (необязательно)</label>
+                    <textarea rows="3" maxlength="255" th:field="*{complaints}"
+                              th:attr="aria-invalid=${#fields.hasErrors('complaints') ? 'true' : null},aria-describedby=${#fields.hasErrors('complaints') ? 'complaints-error' : null}"></textarea>
+                    <p class="field-error" id="complaints-error" th:if="${#fields.hasErrors('complaints')}" th:errors="*{complaints}"></p>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="button" type="submit" th:disabled="${patients.isEmpty() or doctors.isEmpty()}">Сохранить приём</button>
+                <a class="secondary-link" th:if="${visitId == null}" th:href="@{/patients}">К списку пациентов</a>
+                <a class="secondary-link" th:if="${visitId != null}" th:href="@{/visits/{id}(id=${visitId})}">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
