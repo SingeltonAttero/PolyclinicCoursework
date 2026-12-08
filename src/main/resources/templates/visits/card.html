@@ -56,22 +56,19 @@
                 <a class="button" th:href="@{/visits/{visitId}/prescriptions/new(visitId=*{id})}">Добавить назначение</a>
             </div>
             <p class="field-hint" th:if="${prescriptions.isEmpty()}">К приёму ещё не добавлены назначения.</p>
-            <ul class="outcome-list" th:unless="${prescriptions.isEmpty()}">
-                <li th:each="entry : ${prescriptions}">
-                    <div>
-                        <p class="multiline" th:text="${entry.instructions}"></p>
-                        <p class="field-hint" th:if="${entry.startsOn != null or entry.endsOn != null}">
-                            <span th:if="${entry.startsOn != null}" th:text="|С ${#temporals.format(entry.startsOn, 'dd.MM.yyyy')}|"></span>
-                            <span th:if="${entry.endsOn != null}" th:text="|${entry.startsOn == null ? 'По' : 'по'} ${#temporals.format(entry.endsOn, 'dd.MM.yyyy')}|"></span>
-                        </p>
-                        <p class="field-hint" th:if="${entry.analysisType != null}" th:text="${entry.analysisType.name}"></p>
-                    </div>
-                    <div class="inline-actions">
-                        <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/edit(visitId=${visit.id},id=${entry.id})}">Редактировать</a>
-                        <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/delete(visitId=${visit.id},id=${entry.id})}">Удалить назначение</a>
-                    </div>
-                </li>
-            </ul>
+            <th:block th:unless="${prescriptions.isEmpty()}">
+                <ul th:replace="~{visits/prescription-fragments :: editableList(${visit.id}, ${prescriptions})}"></ul>
+            </th:block>
+        </section>
+        <section class="panel history-panel" aria-labelledby="procedures-title">
+            <div class="inline-actions history-heading">
+                <h2 id="procedures-title">Медпроцедуры</h2>
+                <a class="button" th:href="@{/visits/{visitId}/prescriptions/new(visitId=*{id},procedure=true)}">Назначить медпроцедуру</a>
+            </div>
+            <p class="field-hint" th:if="${procedures.isEmpty()}">К приёму ещё не добавлены медпроцедуры.</p>
+            <th:block th:unless="${procedures.isEmpty()}">
+                <ul th:replace="~{visits/prescription-fragments :: editableList(${visit.id}, ${procedures})}"></ul>
+            </th:block>
         </section>
     </main>
 </body>

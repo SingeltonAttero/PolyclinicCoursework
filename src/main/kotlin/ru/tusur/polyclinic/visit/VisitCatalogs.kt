@@ -2,6 +2,8 @@ package ru.tusur.polyclinic.visit
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -24,16 +26,26 @@ interface DiagnosisRepository : JpaRepository<Diagnosis, Long> {
 }
 
 @Entity
-@Table(name = "analysis_types")
-class AnalysisType(
+@Table(name = "service_types")
+class ServiceType(
     @Column(nullable = false, length = 255)
     val name: String,
     @Column(nullable = false, length = 255)
     val description: String,
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    val category: ServiceCategory,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 )
 
-interface AnalysisTypeRepository : JpaRepository<AnalysisType, Long> {
-    fun findAllByOrderByNameAsc(): List<AnalysisType>
+enum class ServiceCategory(val label: String) {
+    ANALYSIS("Анализ"),
+    PROCEDURE("Медпроцедура"),
+}
+
+interface ServiceTypeRepository : JpaRepository<ServiceType, Long> {
+    fun findAllByOrderByCategoryAscNameAsc(): List<ServiceType>
+    fun findAllByCategoryOrderByNameAsc(category: ServiceCategory): List<ServiceType>
+    fun findByIdAndCategory(id: Long, category: ServiceCategory): ServiceType?
 }

@@ -1,0 +1,35 @@
+<div class="field" th:fragment="date(field, label, required)" th:with="invalid=${#fields.hasErrors(field)}">
+    <label th:for="${field}" th:text="${label}"></label>
+    <input type="date" th:field="*{__${field}__}" th:required="${required}" min="0001-01-01" max="9999-12-31"
+           th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? field + '-error' : null}">
+    <p class="field-error" th:id="|${field}-error|" th:if="${invalid}" th:errors="*{__${field}__}"></p>
+</div>
+
+<ul class="outcome-list" th:fragment="editableList(visitId, entries)">
+    <li th:each="entry : ${entries}">
+        <div th:replace="~{visits/prescription-fragments :: details(${entry})}"></div>
+        <div class="inline-actions">
+            <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/edit(visitId=${visitId},id=${entry.id})}"
+               th:text="${entry.procedure and entry.performedOn == null ? 'Внести дату проведения' : 'Редактировать'}"></a>
+            <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/delete(visitId=${visitId},id=${entry.id})}"
+               th:text="${entry.procedure ? 'Удалить медпроцедуру' : 'Удалить назначение'}"></a>
+        </div>
+    </li>
+</ul>
+
+<div th:fragment="details(entry)">
+    <th:block th:if="${entry.procedure}">
+        <p><strong th:text="${entry.serviceType.name}"></strong></p>
+        <p th:text="|Диагноз: ${entry.visitDiagnosis.diagnosis.name}|"></p>
+        <p>
+            <span th:text="|Назначена ${#temporals.format(entry.prescribedOn, 'dd.MM.yyyy')}|"></span>
+            <span th:text="${entry.performedOn == null ? '· Дата проведения не указана' : '· Проведена ' + #temporals.format(entry.performedOn, 'dd.MM.yyyy')}"></span>
+        </p>
+    </th:block>
+    <p class="multiline" th:if="${entry.instructions != null}" th:text="${entry.instructions}"></p>
+    <p th:if="${entry.startsOn != null or entry.endsOn != null}">
+        <span th:if="${entry.startsOn != null}" th:text="|С ${#temporals.format(entry.startsOn, 'dd.MM.yyyy')}|"></span>
+        <span th:if="${entry.endsOn != null}" th:text="|${entry.startsOn == null ? 'По' : 'по'} ${#temporals.format(entry.endsOn, 'dd.MM.yyyy')}|"></span>
+    </p>
+    <p th:if="${!entry.procedure and entry.serviceType != null}" th:text="|Анализ: ${entry.serviceType.name}|"></p>
+</div>

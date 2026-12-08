@@ -22,25 +22,37 @@ class Prescription(
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "visit_id", nullable = false)
     val visit: Visit,
-    @Column(nullable = false, length = 255)
-    val instructions: String,
+    @Column(length = 255)
+    val instructions: String?,
     @Column(name = "starts_on")
     val startsOn: LocalDate?,
     @Column(name = "ends_on")
     val endsOn: LocalDate?,
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "analysis_type_id")
-    val analysisType: AnalysisType?,
+    @JoinColumn(name = "service_type_id")
+    val serviceType: ServiceType?,
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "visit_diagnosis_id")
+    val visitDiagnosis: VisitDiagnosis? = null,
+    @Column(name = "prescribed_on")
+    val prescribedOn: LocalDate? = null,
+    @Column(name = "performed_on")
+    val performedOn: LocalDate? = null,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-)
+) {
+    val isProcedure: Boolean get() = visitDiagnosis != null
+}
 
 interface PrescriptionRepository : JpaRepository<Prescription, Long> {
-    @EntityGraph(attributePaths = ["analysisType"])
+    @EntityGraph(attributePaths = ["serviceType", "visitDiagnosis.diagnosis"])
     fun findAllByVisit_IdOrderByIdAsc(visitId: Long): List<Prescription>
 
-    @EntityGraph(attributePaths = ["analysisType"])
+    @EntityGraph(attributePaths = ["serviceType", "visitDiagnosis.diagnosis"])
     fun findByIdAndVisit_Id(id: Long, visitId: Long): Prescription?
+
+    @EntityGraph(attributePaths = ["visit", "serviceType", "visitDiagnosis.diagnosis"])
+    fun findAllByVisit_IdInOrderByIdAsc(visitIds: Collection<Long>): List<Prescription>
 
     @Transactional
     @Modifying

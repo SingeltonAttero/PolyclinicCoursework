@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.tusur.polyclinic.visit.ServiceCategory
 import ru.tusur.polyclinic.web.DeleteConfirmation
 import ru.tusur.polyclinic.web.isForeignKeyViolation
 import java.sql.SQLException
@@ -125,10 +126,14 @@ class DirectoryController(private val directory: DirectoryService) {
         try {
             directory.save(kind, id, form)
         } catch (error: DataIntegrityViolationException) {
-            if ((error.mostSpecificCause as? SQLException)?.sqlState != "23505" ||
-                (kind != DirectoryKind.DIAGNOSES && kind != DirectoryKind.ANALYSIS_TYPES)
-            ) throw error
-            errors.rejectValue("name", "directoryForm.name.duplicate")
+            val duplicateName = (error.mostSpecificCause as? SQLException)?.sqlState == "23505"
+            when {
+                kind == DirectoryKind.SERVICE_TYPES && error.isForeignKeyViolation() ->
+                    errors.rejectValue("category", "directoryForm.category.inUse")
+                duplicateName && (kind == DirectoryKind.DIAGNOSES || kind == DirectoryKind.SERVICE_TYPES) ->
+                    errors.rejectValue("name", "directoryForm.name.duplicate")
+                else -> throw error
+            }
             return showForm(kind, id, model)
         }
         redirect.addFlashAttribute("directoryStatus", "Запись сохранена.")
@@ -138,6 +143,9 @@ class DirectoryController(private val directory: DirectoryService) {
     private fun showForm(kind: DirectoryKind, id: Long?, model: Model): String {
         model.addAttribute("kind", kind)
         model.addAttribute("entryId", id)
+        if (kind == DirectoryKind.SERVICE_TYPES) {
+            model.addAttribute("categories", ServiceCategory.entries)
+        }
         if (kind == DirectoryKind.ROOMS) {
             model.addAttribute("departments", directory.entries(DirectoryKind.DEPARTMENTS))
         }

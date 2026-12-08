@@ -9,10 +9,10 @@ import org.springframework.validation.BindingResult
 import org.springframework.web.server.ResponseStatusException
 import ru.tusur.polyclinic.doctor.Doctor
 import ru.tusur.polyclinic.doctor.DoctorRepository
-import ru.tusur.polyclinic.visit.AnalysisType
-import ru.tusur.polyclinic.visit.AnalysisTypeRepository
 import ru.tusur.polyclinic.visit.Diagnosis
 import ru.tusur.polyclinic.visit.DiagnosisRepository
+import ru.tusur.polyclinic.visit.ServiceType
+import ru.tusur.polyclinic.visit.ServiceTypeRepository
 
 @Service
 class DirectoryService(
@@ -21,7 +21,7 @@ class DirectoryService(
     private val specialties: SpecialtyRepository,
     private val doctors: DoctorRepository,
     private val diagnoses: DiagnosisRepository,
-    private val analysisTypes: AnalysisTypeRepository,
+    private val serviceTypes: ServiceTypeRepository,
 ) {
     fun entries(kind: DirectoryKind): List<DirectoryEntry> = when (kind) {
         DirectoryKind.DEPARTMENTS -> departments.findAllByOrderByNameAscIdAsc().map {
@@ -40,8 +40,8 @@ class DirectoryService(
         DirectoryKind.DIAGNOSES -> diagnoses.findAllByOrderByNameAsc().map {
             DirectoryEntry(requireNotNull(it.id), it.name, it.comment.orEmpty())
         }
-        DirectoryKind.ANALYSIS_TYPES -> analysisTypes.findAllByOrderByNameAsc().map {
-            DirectoryEntry(requireNotNull(it.id), it.name, it.description)
+        DirectoryKind.SERVICE_TYPES -> serviceTypes.findAllByOrderByCategoryAscNameAsc().map {
+            DirectoryEntry(requireNotNull(it.id), it.name, "${it.category.label} · ${it.description}")
         }
         DirectoryKind.DOCTORS -> {
             val doctorList = doctors.findAllByOrderByLastNameAscFirstNameAscPatronymicAscIdAsc()
@@ -72,9 +72,10 @@ class DirectoryService(
                 name = it.name
                 comment = it.comment
             }
-            DirectoryKind.ANALYSIS_TYPES -> analysisTypes.requireRecord(id).let {
+            DirectoryKind.SERVICE_TYPES -> serviceTypes.requireRecord(id).let {
                 name = it.name
                 description = it.description
+                category = it.category
             }
             DirectoryKind.DOCTORS -> doctors.requireRecord(id).let {
                 lastName = it.lastName
@@ -115,7 +116,9 @@ class DirectoryService(
             DirectoryKind.ROOMS -> rooms.save(Room(requireNotNull(form.number), requireNotNull(form.departmentId), id))
             DirectoryKind.SPECIALTIES -> specialties.save(Specialty(requireNotNull(form.name), requireNotNull(form.description), id))
             DirectoryKind.DIAGNOSES -> diagnoses.save(Diagnosis(requireNotNull(form.name), form.comment, id))
-            DirectoryKind.ANALYSIS_TYPES -> analysisTypes.save(AnalysisType(requireNotNull(form.name), requireNotNull(form.description), id))
+            DirectoryKind.SERVICE_TYPES -> serviceTypes.saveAndFlush(
+                ServiceType(requireNotNull(form.name), requireNotNull(form.description), requireNotNull(form.category), id),
+            )
             DirectoryKind.DOCTORS -> doctors.save(
                 Doctor(
                     lastName = requireNotNull(form.lastName),
@@ -144,7 +147,7 @@ class DirectoryService(
         DirectoryKind.SPECIALTIES -> specialties
         DirectoryKind.DOCTORS -> doctors
         DirectoryKind.DIAGNOSES -> diagnoses
-        DirectoryKind.ANALYSIS_TYPES -> analysisTypes
+        DirectoryKind.SERVICE_TYPES -> serviceTypes
     }
 
     private fun <T : Any> JpaRepository<T, Long>.requireRecord(id: Long): T = findByIdOrNull(id)

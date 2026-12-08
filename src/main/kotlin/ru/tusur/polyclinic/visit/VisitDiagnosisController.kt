@@ -2,6 +2,7 @@ package ru.tusur.polyclinic.visit
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Controller
 import org.springframework.transaction.annotation.Transactional
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.tusur.polyclinic.web.isForeignKeyViolation
 
 class VisitDiagnosisForm {
     @field:NotNull(message = "Выберите диагноз.")
@@ -57,11 +59,14 @@ class VisitDiagnosisController(
         return "redirect:/visits/$visitId"
     }
 
-    @Transactional
     @PostMapping("/{id}/remove")
     fun removeDiagnosis(@PathVariable visitId: Long, @PathVariable id: Long, redirect: RedirectAttributes): String {
-        if (visitDiagnoses.removeFromVisit(visitId, id) == 0) {
-            throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        try {
+            if (visitDiagnoses.removeFromVisit(visitId, id) == 0) throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        } catch (error: DataIntegrityViolationException) {
+            if (!error.isForeignKeyViolation()) throw error
+            redirect.addFlashAttribute("visitError", "К диагнозу привязаны медпроцедуры. Сначала измените или удалите эти назначения.")
+            return "redirect:/visits/$visitId"
         }
         redirect.addFlashAttribute("visitStatus", "Диагноз убран из приёма.")
         return "redirect:/visits/$visitId"

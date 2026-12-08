@@ -156,6 +156,14 @@ textarea { resize: vertical; }
 .report-meta { margin-block: 0.35rem 1.1rem; color: var(--muted); }
 .report-history { margin-top: 1.8rem; }
 .report-history h2 { font-size: 1.25rem; }
+.report-patient-choice { margin-top: 1.5rem; }
+.report-visit { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.report-visit h3 { margin: 0; font-size: 1.125rem; }
+.report-visit dl { margin: 0.6rem 0 0; }
+.report-visit dl > div + div { margin-top: 0.7rem; }
+.report-visit dd { margin: 0; overflow-wrap: anywhere; }
+.report-visit ul { margin: 0; padding-inline-start: 1.25rem; }
+.report-visit li + li { margin-top: 0.35rem; }
 .report-table-scroll { margin-top: 0.75rem; overflow-x: auto; }
 .report-table {
     width: 100%;

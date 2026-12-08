@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Поиск пациента для отчёта · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1>История болезни пациента</h1>
+        <p class="intro">Найдите пациента и выберите его карточку для отчёта.</p>
+        <section class="panel" aria-label="Поиск и выбор пациента">
+            <form class="search-form" method="get" th:action="@{/reports/patients}">
+                <div class="search-field">
+                    <label for="surname">Фамилия или её начало</label>
+                    <input type="search" id="surname" name="surname" maxlength="50" th:value="${surname}">
+                </div>
+                <button class="button" type="submit">Найти</button>
+            </form>
+            <th:block th:if="${matches != null}">
+                <p class="empty-state" th:if="${matches.isEmpty()}">По этой фамилии ничего не найдено. Проверьте написание или введите начало фамилии.</p>
+                <form class="report-patient-choice" th:unless="${matches.isEmpty()}" method="get" th:action="@{/reports/patients}">
+                    <label for="patientId">Пациент</label>
+                    <select id="patientId" name="patientId" required>
+                        <option value="">Выберите карточку</option>
+                        <option th:each="patient : ${matches}" th:value="${patient.id}"
+                                th:text="|${patient.fullName} · ${patient.birthDate != null ? #temporals.format(patient.birthDate, 'dd.MM.yyyy') : 'Дата рождения не указана'} · Карточка № ${patient.id}|"></option>
+                    </select>
+                    <div class="actions">
+                        <button class="button" type="submit">Сформировать отчёт</button>
+                    </div>
+                </form>
+            </th:block>
+        </section>
+    </main>
+</body>
+</html>
