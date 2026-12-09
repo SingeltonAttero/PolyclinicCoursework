@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.transaction.annotation.Transactional
 
 @Entity
 @Table(name = "visit_diagnoses")
@@ -30,6 +31,11 @@ interface VisitDiagnosisRepository : JpaRepository<VisitDiagnosis, Long> {
     @EntityGraph(attributePaths = ["diagnosis"])
     fun findAllByVisit_IdOrderByIdAsc(visitId: Long): List<VisitDiagnosis>
 
+    @EntityGraph(attributePaths = ["visit", "diagnosis"])
+    fun findAllByVisit_IdInOrderByIdAsc(visitIds: Collection<Long>): List<VisitDiagnosis>
+
+    fun findByIdAndVisit_Id(id: Long, visitId: Long): VisitDiagnosis?
+
     @Modifying
     @Query(
         value = """
@@ -40,6 +46,7 @@ interface VisitDiagnosisRepository : JpaRepository<VisitDiagnosis, Long> {
     )
     fun addIfAbsent(visitId: Long, diagnosisId: Long): Int
 
+    @Transactional
     @Modifying
     @Query("delete from VisitDiagnosis item where item.id = :id and item.visit.id = :visitId")
     fun removeFromVisit(visitId: Long, id: Long): Int

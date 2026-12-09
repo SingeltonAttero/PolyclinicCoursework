@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Отчёт по пациенту · Поликлиника</title>
+    <title>История болезни пациента · Поликлиника</title>
     <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
     <link rel="stylesheet" media="print" th:href="@{/report-print.css}" href="/report-print.css">
     <script defer th:src="@{/report-print.js}" src="/report-print.js"></script>
@@ -13,10 +13,11 @@
     <main th:object="${patient}">
         <div class="inline-actions print-actions">
             <button class="button" type="button" data-print-report>Распечатать</button>
+            <a class="secondary-link" th:href="@{/reports/patients}">Выбрать другого пациента</a>
             <a class="secondary-link" th:href="@{/patients/{id}(id=*{id})}">К карточке пациента</a>
         </div>
         <article class="panel report-panel" aria-labelledby="report-title">
-            <h1 id="report-title">Карточка пациента с историей</h1>
+            <h1 id="report-title">История болезни пациента</h1>
             <p class="report-meta" th:text="|Сформирован ${#temporals.format(formedOn, 'dd.MM.yyyy')} · Карточка № ${patient.id}|"></p>
             <h2 class="patient-name" th:text="*{fullName}"></h2>
             <dl class="details report-details">
@@ -39,27 +40,54 @@
             </dl>
             <section class="report-history" aria-labelledby="report-history-title">
                 <h2 id="report-history-title">История приёмов</h2>
-                <p class="field-hint" th:if="${visits.isEmpty()}">У пациента пока нет приёмов.</p>
-                <div class="report-table-scroll" th:unless="${visits.isEmpty()}" tabindex="0" role="region" aria-label="История приёмов">
-                    <table class="report-table">
-                        <thead>
-                            <tr>
-                                <th scope="col" class="report-datetime">Дата и время</th>
-                                <th scope="col">Врач</th>
-                                <th scope="col">Жалобы</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="visit : ${visits}">
-                                <td class="report-datetime">
-                                    <a th:href="@{/visits/{id}(id=${visit.id})}" th:text="${#temporals.format(visit.occurredAt, 'dd.MM.yyyy, HH:mm')}"></a>
-                                </td>
-                                <td th:text="${visit.doctor.fullName}"></td>
-                                <td class="multiline" th:text="${visit.complaints ?: 'Не указаны'}"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <p class="field-hint" th:if="${history.isEmpty()}">У пациента пока нет приёмов.</p>
+                <section class="report-visit" th:each="entry : ${history}" th:with="visit=${entry.visit}"
+                         th:attr="aria-labelledby=|visit-${visit.id}|">
+                    <h3 th:id="|visit-${visit.id}|">
+                        <a th:href="@{/visits/{id}(id=${visit.id})}" th:text="${#temporals.format(visit.occurredAt, 'dd.MM.yyyy, HH:mm')}"></a>
+                    </h3>
+                    <dl>
+                        <div>
+                            <dt>Врач</dt>
+                            <dd th:text="${visit.doctor.fullName}"></dd>
+                        </div>
+                        <div>
+                            <dt>Жалобы</dt>
+                            <dd class="multiline" th:text="${visit.complaints ?: 'Не указаны'}"></dd>
+                        </div>
+                        <div>
+                            <dt>Диагнозы</dt>
+                            <dd th:if="${entry.diagnosisNames.isEmpty()}">Не указаны</dd>
+                            <dd th:unless="${entry.diagnosisNames.isEmpty()}">
+                                <ul>
+                                    <li th:each="name : ${entry.diagnosisNames}" th:text="${name}"></li>
+                                </ul>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Назначения</dt>
+                            <dd th:if="${entry.prescriptions.isEmpty()}">Нет назначений</dd>
+                            <dd th:unless="${entry.prescriptions.isEmpty()}">
+                                <ul>
+                                    <li th:each="prescription : ${entry.prescriptions}">
+                                        <div th:replace="~{visits/prescription-fragments :: details(${prescription})}"></div>
+                                    </li>
+                                </ul>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Медпроцедуры</dt>
+                            <dd th:if="${entry.procedures.isEmpty()}">Нет медпроцедур</dd>
+                            <dd th:unless="${entry.procedures.isEmpty()}">
+                                <ul>
+                                    <li th:each="procedure : ${entry.procedures}">
+                                        <div th:replace="~{visits/prescription-fragments :: details(${procedure})}"></div>
+                                    </li>
+                                </ul>
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
             </section>
         </article>
     </main>
