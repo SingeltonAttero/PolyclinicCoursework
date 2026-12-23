@@ -11,8 +11,13 @@ import ru.tusur.polyclinic.doctor.Doctor
 import ru.tusur.polyclinic.doctor.DoctorRepository
 import ru.tusur.polyclinic.visit.Diagnosis
 import ru.tusur.polyclinic.visit.DiagnosisRepository
-import ru.tusur.polyclinic.visit.ServiceType
-import ru.tusur.polyclinic.visit.ServiceTypeRepository
+import ru.tusur.polyclinic.visit.AnalysisType
+import ru.tusur.polyclinic.visit.AnalysisTypeRepository
+import ru.tusur.polyclinic.visit.ClinicalCatalogRepository
+import ru.tusur.polyclinic.visit.MedicationType
+import ru.tusur.polyclinic.visit.MedicationTypeRepository
+import ru.tusur.polyclinic.visit.ProcedureType
+import ru.tusur.polyclinic.visit.ProcedureTypeRepository
 
 @Service
 class DirectoryService(
@@ -21,7 +26,9 @@ class DirectoryService(
     private val specialties: SpecialtyRepository,
     private val doctors: DoctorRepository,
     private val diagnoses: DiagnosisRepository,
-    private val serviceTypes: ServiceTypeRepository,
+    private val analysisTypes: AnalysisTypeRepository,
+    private val procedureTypes: ProcedureTypeRepository,
+    private val medicationTypes: MedicationTypeRepository,
 ) {
     fun entries(kind: DirectoryKind): List<DirectoryEntry> = when (kind) {
         DirectoryKind.DEPARTMENTS -> departments.findAllByOrderByNameAscIdAsc().map {
@@ -40,9 +47,10 @@ class DirectoryService(
         DirectoryKind.DIAGNOSES -> diagnoses.findAllByOrderByNameAsc().map {
             DirectoryEntry(requireNotNull(it.id), it.name, it.comment.orEmpty())
         }
-        DirectoryKind.SERVICE_TYPES -> serviceTypes.findAllByOrderByCategoryAscNameAsc().map {
-            DirectoryEntry(requireNotNull(it.id), it.name, "${it.category.label} · ${it.description}")
-        }
+        DirectoryKind.ANALYSIS_TYPES, DirectoryKind.PROCEDURE_TYPES, DirectoryKind.MEDICATION_TYPES ->
+            clinicalCatalog(kind).findAllByOrderByNameAsc().map {
+                DirectoryEntry(requireNotNull(it.id), it.name, it.description)
+            }
         DirectoryKind.DOCTORS -> {
             val doctorList = doctors.findAllByOrderByLastNameAscFirstNameAscPatronymicAscIdAsc()
             val specialtyNames = specialties.findAll().associate { it.id to it.name }
@@ -72,11 +80,11 @@ class DirectoryService(
                 name = it.name
                 comment = it.comment
             }
-            DirectoryKind.SERVICE_TYPES -> serviceTypes.requireRecord(id).let {
-                name = it.name
-                description = it.description
-                category = it.category
-            }
+            DirectoryKind.ANALYSIS_TYPES, DirectoryKind.PROCEDURE_TYPES, DirectoryKind.MEDICATION_TYPES ->
+                clinicalCatalog(kind).requireRecord(id).let {
+                    name = it.name
+                    description = it.description
+                }
             DirectoryKind.DOCTORS -> doctors.requireRecord(id).let {
                 lastName = it.lastName
                 firstName = it.firstName
@@ -116,9 +124,12 @@ class DirectoryService(
             DirectoryKind.ROOMS -> rooms.save(Room(requireNotNull(form.number), requireNotNull(form.departmentId), id))
             DirectoryKind.SPECIALTIES -> specialties.save(Specialty(requireNotNull(form.name), requireNotNull(form.description), id))
             DirectoryKind.DIAGNOSES -> diagnoses.save(Diagnosis(requireNotNull(form.name), form.comment, id))
-            DirectoryKind.SERVICE_TYPES -> serviceTypes.saveAndFlush(
-                ServiceType(requireNotNull(form.name), requireNotNull(form.description), requireNotNull(form.category), id),
-            )
+            DirectoryKind.ANALYSIS_TYPES ->
+                analysisTypes.save(AnalysisType(requireNotNull(form.name), requireNotNull(form.description), id))
+            DirectoryKind.PROCEDURE_TYPES ->
+                procedureTypes.save(ProcedureType(requireNotNull(form.name), requireNotNull(form.description), id))
+            DirectoryKind.MEDICATION_TYPES ->
+                medicationTypes.save(MedicationType(requireNotNull(form.name), requireNotNull(form.description), id))
             DirectoryKind.DOCTORS -> doctors.save(
                 Doctor(
                     lastName = requireNotNull(form.lastName),
@@ -147,7 +158,16 @@ class DirectoryService(
         DirectoryKind.SPECIALTIES -> specialties
         DirectoryKind.DOCTORS -> doctors
         DirectoryKind.DIAGNOSES -> diagnoses
-        DirectoryKind.SERVICE_TYPES -> serviceTypes
+        DirectoryKind.ANALYSIS_TYPES, DirectoryKind.PROCEDURE_TYPES, DirectoryKind.MEDICATION_TYPES -> clinicalCatalog(kind)
+    }
+
+    fun contains(kind: DirectoryKind, id: Long): Boolean = repository(kind).existsById(id)
+
+    private fun clinicalCatalog(kind: DirectoryKind): ClinicalCatalogRepository<*> = when (kind) {
+        DirectoryKind.ANALYSIS_TYPES -> analysisTypes
+        DirectoryKind.PROCEDURE_TYPES -> procedureTypes
+        DirectoryKind.MEDICATION_TYPES -> medicationTypes
+        else -> error("Expected a clinical catalog")
     }
 
     private fun <T : Any> JpaRepository<T, Long>.requireRecord(id: Long): T = findByIdOrNull(id)

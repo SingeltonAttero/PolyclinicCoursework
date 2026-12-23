@@ -1,0 +1,7 @@
+<div th:fragment="details(analysis)">
+    <p>
+        <strong th:text="${analysis.analysisType.name}"></strong>
+        <time th:datetime="${analysis.performedOn}" th:text="${#temporals.format(analysis.performedOn, 'dd.MM.yyyy')}"></time>
+    </p>
+    <p class="multiline" th:text="${analysis.result}"></p>
+</div>

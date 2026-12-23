@@ -5,31 +5,41 @@
     <p class="field-error" th:id="|${field}-error|" th:if="${invalid}" th:errors="*{__${field}__}"></p>
 </div>
 
-<ul class="outcome-list" th:fragment="editableList(visitId, entries)">
-    <li th:each="entry : ${entries}">
-        <div th:replace="~{visits/prescription-fragments :: details(${entry})}"></div>
-        <div class="inline-actions">
-            <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/edit(visitId=${visitId},id=${entry.id})}"
-               th:text="${entry.procedure and entry.performedOn == null ? 'Внести дату проведения' : 'Редактировать'}"></a>
-            <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/delete(visitId=${visitId},id=${entry.id})}"
-               th:text="${entry.procedure ? 'Удалить медпроцедуру' : 'Удалить назначение'}"></a>
-        </div>
-    </li>
-</ul>
+<section class="panel history-panel" th:fragment="group(visitId, sectionId, title, kind, addLabel, entries)" th:attr="aria-labelledby=${sectionId}">
+    <div class="inline-actions history-heading">
+        <h2 th:id="${sectionId}" th:text="${title}"></h2>
+        <a class="button" th:href="@{/visits/{visitId}/prescriptions/new(visitId=${visitId},kind=${kind})}" th:text="${addLabel}"></a>
+    </div>
+    <p class="field-hint" th:if="${entries.isEmpty()}">Записей пока нет.</p>
+    <ul class="outcome-list" th:unless="${entries.isEmpty()}">
+        <li th:each="entry : ${entries}">
+            <div th:replace="~{visits/prescription-fragments :: details(${entry})}"></div>
+            <div class="inline-actions">
+                <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/edit(visitId=${visitId},id=${entry.id})}"
+                   th:text="${entry.procedure and entry.performedOn == null ? 'Внести дату проведения' : 'Редактировать'}"></a>
+                <a class="secondary-link" th:href="@{/visits/{visitId}/prescriptions/{id}/delete(visitId=${visitId},id=${entry.id})}"
+                   th:text="${entry.procedure ? 'Удалить медпроцедуру' : 'Удалить назначение'}"></a>
+            </div>
+        </li>
+    </ul>
+</section>
 
 <div th:fragment="details(entry)">
-    <th:block th:if="${entry.procedure}">
-        <p><strong th:text="${entry.serviceType.name}"></strong></p>
-        <p th:text="|Диагноз: ${entry.visitDiagnosis.diagnosis.name}|"></p>
-        <p>
-            <span th:text="|Назначена ${#temporals.format(entry.prescribedOn, 'dd.MM.yyyy')}|"></span>
-            <span th:text="${entry.performedOn == null ? '· Дата проведения не указана' : '· Проведена ' + #temporals.format(entry.performedOn, 'dd.MM.yyyy')}"></span>
-        </p>
-    </th:block>
+    <p th:if="${entry.typeName != null}">
+        <span th:if="${entry.kind.name() == 'ANALYSIS'}">Направление на анализ</span>
+        <span th:if="${entry.kind.name() == 'MEDICATION'}">Лекарство</span>
+        <strong th:text="${entry.typeName}"></strong>
+    </p>
+    <p th:if="${entry.diagnosisName != null}">Диагноз <span th:text="${entry.diagnosisName}"></span></p>
+    <p th:if="${entry.orderedOn != null}">
+        <span th:text="${(entry.kind.name() == 'ANALYSIS' ? 'Направление от ' : 'Дата назначения ') + #temporals.format(entry.orderedOn, 'dd.MM.yyyy')}"></span>
+    </p>
+    <p th:if="${entry.procedure}"
+       th:text="${entry.performedOn == null ? 'Дата проведения не указана' : 'Проведена ' + #temporals.format(entry.performedOn, 'dd.MM.yyyy')}"></p>
     <p class="multiline" th:if="${entry.instructions != null}" th:text="${entry.instructions}"></p>
     <p th:if="${entry.startsOn != null or entry.endsOn != null}">
         <span th:if="${entry.startsOn != null}" th:text="|С ${#temporals.format(entry.startsOn, 'dd.MM.yyyy')}|"></span>
         <span th:if="${entry.endsOn != null}" th:text="|${entry.startsOn == null ? 'По' : 'по'} ${#temporals.format(entry.endsOn, 'dd.MM.yyyy')}|"></span>
     </p>
-    <p th:if="${!entry.procedure and entry.serviceType != null}" th:text="|Анализ: ${entry.serviceType.name}|"></p>
+    <p class="field-hint" th:if="${entry.legacy}">Рекомендация из прежней версии. Вид назначения не указан.</p>
 </div>

@@ -40,19 +40,6 @@
                     <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 255)}"></div>
                     <div th:replace="~{directories/fragments :: paragraph('comment', 'Комментарий (необязательно)', false)}"></div>
                 </th:block>
-                <th:block th:case="'analysis-types'">
-                    <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 255)}"></div>
-                    <div class="field" th:with="invalid=${#fields.hasErrors('category')}">
-                        <label for="category">Категория</label>
-                        <select th:field="*{category}" required
-                                th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'category-error' : null}">
-                            <option value="">Выберите категорию</option>
-                            <option th:each="category : ${categories}" th:value="${category}" th:text="${category.label}"></option>
-                        </select>
-                        <p class="field-error" id="category-error" th:if="${invalid}" th:errors="*{category}"></p>
-                    </div>
-                    <div th:replace="~{directories/fragments :: paragraph('description', 'Описание', true)}"></div>
-                </th:block>
                 <th:block th:case="'doctors'">
                     <div th:replace="~{directories/fragments :: input('lastName', 'Фамилия', 'text', true, 50)}"></div>
                     <div th:replace="~{directories/fragments :: input('firstName', 'Имя', 'text', true, 50)}"></div>
@@ -62,6 +49,10 @@
                     <div th:replace="~{directories/fragments :: selection('roomId', 'Кабинет', 'Выберите кабинет', ${rooms})}"></div>
                     <p th:if="${specialties.isEmpty()}"><a th:href="@{/directories/specialties/new}">Сначала добавьте специальность</a>.</p>
                     <p th:if="${rooms.isEmpty()}"><a th:href="@{/directories/rooms/new}">Сначала добавьте кабинет</a>.</p>
+                </th:block>
+                <th:block th:if="${kind.clinicalCatalog}">
+                    <div th:replace="~{directories/fragments :: input('name', 'Название', 'text', true, 255)}"></div>
+                    <div th:replace="~{directories/fragments :: paragraph('description', 'Описание', true)}"></div>
                 </th:block>
             </div>
             <div class="actions">

@@ -55,6 +55,22 @@
                 </li>
             </ul>
         </section>
+        <section class="panel history-panel" aria-labelledby="analysis-results-title">
+            <div class="inline-actions history-heading">
+                <h2 id="analysis-results-title">Проведённые анализы</h2>
+                <a class="button" th:href="@{/patients/{id}/analyses/new(id=*{id})}">Внести результат анализа</a>
+            </div>
+            <p class="field-hint" th:if="${analyses.isEmpty()}">Результатов анализов пока нет.</p>
+            <ul class="outcome-list" th:unless="${analyses.isEmpty()}">
+                <li th:each="analysis : ${analyses}">
+                    <div th:replace="~{patients/analysis-fragments :: details(${analysis})}"></div>
+                    <div class="inline-actions">
+                        <a class="secondary-link" th:href="@{/patients/{patientId}/analyses/{id}/edit(patientId=*{id},id=${analysis.id})}">Редактировать результат</a>
+                        <a class="secondary-link" th:href="@{/patients/{patientId}/analyses/{id}/delete(patientId=*{id},id=${analysis.id})}">Удалить результат</a>
+                    </div>
+                </li>
+            </ul>
+        </section>
     </main>
 </body>
 </html>

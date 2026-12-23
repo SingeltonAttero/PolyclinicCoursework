@@ -2,7 +2,6 @@ package ru.tusur.polyclinic.directory
 
 import jakarta.validation.constraints.Size
 import org.springframework.validation.BindingResult
-import ru.tusur.polyclinic.visit.ServiceCategory
 
 class DirectoryForm {
     @field:Size(max = 255, message = "Название должно быть не длиннее 255 символов.")
@@ -17,8 +16,6 @@ class DirectoryForm {
 
     @field:Size(max = 255, message = "Описание должно быть не длиннее 255 символов.")
     var description: String? = null
-
-    var category: ServiceCategory? = null
 
     @field:Size(max = 255, message = "Комментарий должен быть не длиннее 255 символов.")
     var comment: String? = null
@@ -56,10 +53,9 @@ class DirectoryForm {
                 requireField("number", number.isNullOrBlank())
                 requireField("departmentId", departmentId == null)
             }
-            DirectoryKind.SPECIALTIES, DirectoryKind.SERVICE_TYPES -> {
+            DirectoryKind.SPECIALTIES, DirectoryKind.ANALYSIS_TYPES, DirectoryKind.PROCEDURE_TYPES, DirectoryKind.MEDICATION_TYPES -> {
                 requireField("name", name.isNullOrBlank())
                 requireField("description", description.isNullOrBlank())
-                if (kind == DirectoryKind.SERVICE_TYPES) requireField("category", category == null)
             }
             DirectoryKind.DIAGNOSES -> requireField("name", name.isNullOrBlank())
             DirectoryKind.DOCTORS -> {

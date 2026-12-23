@@ -2,13 +2,13 @@ package ru.tusur.polyclinic.visit
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.MappedSuperclass
 import jakarta.persistence.Table
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.repository.NoRepositoryBean
 
 @Entity
 @Table(name = "diagnoses")
@@ -25,27 +25,33 @@ interface DiagnosisRepository : JpaRepository<Diagnosis, Long> {
     fun findAllByOrderByNameAsc(): List<Diagnosis>
 }
 
-@Entity
-@Table(name = "service_types")
-class ServiceType(
+@MappedSuperclass
+abstract class ClinicalCatalogEntry(
     @Column(nullable = false, length = 255)
     val name: String,
     @Column(nullable = false, length = 255)
     val description: String,
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    val category: ServiceCategory,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    val id: Long?,
 )
 
-enum class ServiceCategory(val label: String) {
-    ANALYSIS("Анализ"),
-    PROCEDURE("Медпроцедура"),
+@Entity
+@Table(name = "analysis_types")
+class AnalysisType(name: String, description: String, id: Long? = null) : ClinicalCatalogEntry(name, description, id)
+
+@Entity
+@Table(name = "procedure_types")
+class ProcedureType(name: String, description: String, id: Long? = null) : ClinicalCatalogEntry(name, description, id)
+
+@Entity
+@Table(name = "medication_types")
+class MedicationType(name: String, description: String, id: Long? = null) : ClinicalCatalogEntry(name, description, id)
+
+@NoRepositoryBean
+interface ClinicalCatalogRepository<T : ClinicalCatalogEntry> : JpaRepository<T, Long> {
+    fun findAllByOrderByNameAsc(): List<T>
 }
 
-interface ServiceTypeRepository : JpaRepository<ServiceType, Long> {
-    fun findAllByOrderByCategoryAscNameAsc(): List<ServiceType>
-    fun findAllByCategoryOrderByNameAsc(category: ServiceCategory): List<ServiceType>
-    fun findByIdAndCategory(id: Long, category: ServiceCategory): ServiceType?
-}
+interface AnalysisTypeRepository : ClinicalCatalogRepository<AnalysisType>
+interface ProcedureTypeRepository : ClinicalCatalogRepository<ProcedureType>
+interface MedicationTypeRepository : ClinicalCatalogRepository<MedicationType>

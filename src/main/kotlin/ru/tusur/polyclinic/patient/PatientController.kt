@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.tusur.polyclinic.analysis.PerformedAnalysisRepository
 import ru.tusur.polyclinic.visit.VisitRepository
 import ru.tusur.polyclinic.web.DeleteConfirmation
 import ru.tusur.polyclinic.web.isForeignKeyViolation
@@ -26,7 +27,11 @@ import java.time.LocalDate
 
 @Controller
 @RequestMapping("/patients")
-class PatientController(private val patients: PatientRepository, private val visits: VisitRepository) {
+class PatientController(
+    private val patients: PatientRepository,
+    private val visits: VisitRepository,
+    private val analyses: PerformedAnalysisRepository,
+) {
     @InitBinder("patientForm")
     fun bindPatientForm(binder: WebDataBinder) {
         binder.registerCustomEditor(String::class.java, StringTrimmerEditor(true))
@@ -65,6 +70,7 @@ class PatientController(private val patients: PatientRepository, private val vis
     fun patient(@PathVariable id: Long, model: Model): String {
         model.addAttribute("patient", findPatient(id))
         model.addAttribute("visits", visits.findAllByPatient_IdOrderByOccurredAtDescIdDesc(id))
+        model.addAttribute("analyses", analyses.findAllByPatientIdOrderByPerformedOnDescIdDesc(id))
         return "patients/card"
     }
 
@@ -111,7 +117,7 @@ class PatientController(private val patients: PatientRepository, private val vis
             if (patients.deletePatient(id) == 0) throw ResponseStatusException(HttpStatus.NOT_FOUND)
         } catch (error: DataIntegrityViolationException) {
             if (!error.isForeignKeyViolation()) throw error
-            redirect.addFlashAttribute("patientError", "У пациента есть приёмы, поэтому карточку нельзя удалить.")
+            redirect.addFlashAttribute("patientError", "У пациента есть приёмы или результаты анализов, поэтому карточку нельзя удалить.")
             return "redirect:/patients/$id"
         }
         redirect.addFlashAttribute("patientStatus", "Карточка пациента удалена.")

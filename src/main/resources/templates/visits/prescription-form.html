@@ -26,44 +26,40 @@
             </section>
 
             <div class="field-grid">
-                <input th:if="${procedure and prescriptionId == null}" type="hidden" name="procedure" value="true">
-                <div class="field field-full" th:with="invalid=${#fields.hasErrors('serviceTypeId')}">
-                    <label for="serviceTypeId" th:text="${procedure ? 'Вид медпроцедуры' : 'Вид анализа (необязательно)'}"></label>
-                    <select th:field="*{serviceTypeId}" th:required="${procedure}"
-                            th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'serviceTypeId-error' : null}">
-                        <option value="" th:text="${procedure ? 'Выберите вид медпроцедуры' : 'Без анализа'}"></option>
-                        <option th:each="type : ${serviceTypes}" th:value="${type.id}" th:text="${type.name}"></option>
+                <input th:if="${prescriptionId == null}" type="hidden" name="kind" th:value="${kind.name()}">
+                <th:block th:if="${kind.catalog != null}">
+                    <div th:replace="~{directories/fragments :: selection('serviceTypeId', ${kind.name() == 'MEDICATION' ? 'Лекарство' : (kind.name() == 'ANALYSIS' ? 'Вид анализа' : 'Вид медпроцедуры')}, 'Выберите запись', ${serviceTypes})}"></div>
+                    <p class="field-hint" th:if="${serviceTypes.isEmpty()}">
+                        <a th:href="@{/directories/{slug}/new(slug=${kind.catalog.slug})}">Добавьте запись в справочник</a>.
+                    </p>
+                </th:block>
+                <div class="field field-full" th:if="${kind.diagnosisRequired}"
+                     th:with="invalid=${#fields.hasErrors('visitDiagnosisId')}">
+                    <label for="visitDiagnosisId">Диагноз на этом приёме</label>
+                    <select th:field="*{visitDiagnosisId}" required
+                            th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'visitDiagnosisId-error' : null}">
+                        <option value="">Выберите диагноз</option>
+                        <option th:each="entry : ${visitDiagnoses}" th:value="${entry.id}" th:text="${entry.diagnosis.name}"></option>
                     </select>
-                    <p class="field-error" id="serviceTypeId-error" th:if="${invalid}" th:errors="*{serviceTypeId}"></p>
-                    <p class="field-hint" th:if="${procedure and serviceTypes.isEmpty()}">
-                        <a th:href="@{/directories/analysis-types/new}">Добавьте вид медпроцедуры в справочник</a>.
+                    <p class="field-error" id="visitDiagnosisId-error" th:if="${invalid}" th:errors="*{visitDiagnosisId}"></p>
+                    <p class="field-hint" th:if="${visitDiagnoses.isEmpty()}">
+                        <a th:href="@{/visits/{id}/diagnoses/new(id=${visit.id})}">Сначала добавьте диагноз к приёму</a>.
                     </p>
                 </div>
-                <th:block th:if="${procedure}">
-                    <div class="field field-full" th:with="invalid=${#fields.hasErrors('visitDiagnosisId')}">
-                        <label for="visitDiagnosisId">Диагноз на этом приёме</label>
-                        <select th:field="*{visitDiagnosisId}" required
-                                th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'visitDiagnosisId-error' : null}">
-                            <option value="">Выберите диагноз</option>
-                            <option th:each="entry : ${visitDiagnoses}" th:value="${entry.id}" th:text="${entry.diagnosis.name}"></option>
-                        </select>
-                        <p class="field-error" id="visitDiagnosisId-error" th:if="${invalid}" th:errors="*{visitDiagnosisId}"></p>
-                        <p class="field-hint" th:if="${visitDiagnoses.isEmpty()}">
-                            <a th:href="@{/visits/{id}/diagnoses/new(id=${visit.id})}">Сначала добавьте диагноз к приёму</a>.
-                        </p>
-                    </div>
-                    <div th:replace="~{visits/prescription-fragments :: date('prescribedOn', 'Дата назначения', true)}"></div>
+                <th:block th:if="${kind.name() != 'RECOMMENDATION'}">
+                    <div th:replace="~{visits/prescription-fragments :: date('prescribedOn', ${kind.name() == 'ANALYSIS' ? 'Дата направления (необязательно)' : 'Дата назначения'}, ${kind.diagnosisRequired})}"></div>
+                </th:block>
+                <th:block th:if="${kind.name() == 'PROCEDURE'}">
                     <div th:replace="~{visits/prescription-fragments :: date('performedOn', 'Дата проведения (необязательно)', false)}"></div>
                 </th:block>
-                <th:block th:unless="${procedure}">
-                    <div th:replace="~{visits/prescription-fragments :: date('startsOn', 'Дата начала (необязательно)', false)}"></div>
-                    <div th:replace="~{visits/prescription-fragments :: date('endsOn', 'Дата окончания (необязательно)', false)}"></div>
+                <th:block th:unless="${kind.diagnosisRequired}">
+                    <div th:replace="~{visits/prescription-fragments :: date('startsOn', 'Начало периода (необязательно)', false)}"></div>
+                    <div th:replace="~{visits/prescription-fragments :: date('endsOn', 'Окончание периода (необязательно)', false)}"></div>
                 </th:block>
-                <div th:replace="~{directories/fragments :: paragraph('instructions', ${procedure ? 'Комментарий (необязательно)' : 'Текст назначения'}, ${!procedure})}">
-                </div>
+                <div th:replace="~{directories/fragments :: paragraph('instructions', ${kind.diagnosisRequired ? 'Комментарий (необязательно)' : 'Текст назначения'}, ${!kind.diagnosisRequired})}"></div>
             </div>
             <div class="actions">
-                <button class="button" type="submit" th:text="${procedure ? 'Сохранить медпроцедуру' : 'Сохранить назначение'}"></button>
+                <button class="button" type="submit" th:text="${kind.name() == 'PROCEDURE' ? 'Сохранить медпроцедуру' : 'Сохранить назначение'}"></button>
                 <a class="secondary-link" th:href="@{/visits/{id}(id=${visit.id})}">К приёму</a>
             </div>
         </form>

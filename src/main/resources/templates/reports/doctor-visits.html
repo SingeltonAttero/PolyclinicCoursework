@@ -5,15 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Приёмы по врачам · Поликлиника</title>
     <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+    <link rel="stylesheet" media="print" th:href="@{/report-print.css}" href="/report-print.css">
+    <script defer th:src="@{/report-print.js}" src="/report-print.js"></script>
 </head>
-<body>
+<body class="report-page">
     <header th:replace="~{fragments/header :: header}"></header>
     <main>
         <div class="page-heading">
             <h1 id="doctor-visits-title">Приёмы по врачам</h1>
-            <a class="secondary-link" th:href="@{/visits}">Поиск приёмов</a>
+            <div class="inline-actions print-actions">
+                <button class="button" type="button" data-print-report>Распечатать</button>
+                <a class="secondary-link" th:href="@{/visits}">Поиск приёмов</a>
+            </div>
         </div>
-        <section class="panel" aria-labelledby="doctor-visits-title">
+        <section class="panel report-panel" aria-labelledby="doctor-visits-title">
             <p class="field-hint" th:if="${doctorTotals.isEmpty()}">В справочнике пока нет врачей.</p>
             <table class="report-table doctor-totals" th:unless="${doctorTotals.isEmpty()}">
                 <thead>
