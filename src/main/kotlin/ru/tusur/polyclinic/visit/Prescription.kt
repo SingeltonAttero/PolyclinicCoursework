@@ -1,61 +1,38 @@
 package ru.tusur.polyclinic.visit
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.Table
-import org.springframework.data.jpa.repository.EntityGraph
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.Modifying
-import org.springframework.data.jpa.repository.Query
-import org.springframework.transaction.annotation.Transactional
+import ru.tusur.polyclinic.directory.DirectoryKind
 import java.time.LocalDate
 
-@Entity
-@Table(name = "prescriptions")
-class Prescription(
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "visit_id", nullable = false)
-    val visit: Visit,
-    @Column(length = 255)
-    val instructions: String?,
-    @Column(name = "starts_on")
-    val startsOn: LocalDate?,
-    @Column(name = "ends_on")
-    val endsOn: LocalDate?,
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "service_type_id")
-    val serviceType: ServiceType?,
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "visit_diagnosis_id")
-    val visitDiagnosis: VisitDiagnosis? = null,
-    @Column(name = "prescribed_on")
-    val prescribedOn: LocalDate? = null,
-    @Column(name = "performed_on")
-    val performedOn: LocalDate? = null,
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+enum class PrescriptionKind(
+    val createLabel: String,
+    val editLabel: String,
+    val savedMessage: String,
+    val catalog: DirectoryKind? = null,
+    val diagnosisRequired: Boolean = false,
 ) {
-    val isProcedure: Boolean get() = visitDiagnosis != null
+    RECOMMENDATION("Добавить рекомендацию", "Редактировать рекомендацию", "Рекомендация сохранена."),
+    ANALYSIS("Направить на анализ", "Редактировать направление", "Направление сохранено.", DirectoryKind.ANALYSIS_TYPES),
+    MEDICATION("Назначить лекарство", "Редактировать лекарственное назначение", "Лекарственное назначение сохранено.",
+        DirectoryKind.MEDICATION_TYPES, diagnosisRequired = true),
+    PROCEDURE("Назначить медпроцедуру", "Редактировать медпроцедуру", "Медпроцедура сохранена.",
+        DirectoryKind.PROCEDURE_TYPES, diagnosisRequired = true),
 }
 
-interface PrescriptionRepository : JpaRepository<Prescription, Long> {
-    @EntityGraph(attributePaths = ["serviceType", "visitDiagnosis.diagnosis"])
-    fun findAllByVisit_IdOrderByIdAsc(visitId: Long): List<Prescription>
-
-    @EntityGraph(attributePaths = ["serviceType", "visitDiagnosis.diagnosis"])
-    fun findByIdAndVisit_Id(id: Long, visitId: Long): Prescription?
-
-    @EntityGraph(attributePaths = ["visit", "serviceType", "visitDiagnosis.diagnosis"])
-    fun findAllByVisit_IdInOrderByIdAsc(visitIds: Collection<Long>): List<Prescription>
-
-    @Transactional
-    @Modifying
-    @Query("delete from Prescription prescription where prescription.id = :id and prescription.visit.id = :visitId")
-    fun deleteFromVisit(visitId: Long, id: Long): Int
+data class Prescription(
+    val id: Long,
+    val visitId: Long,
+    val kind: PrescriptionKind,
+    val instructions: String?,
+    val startsOn: LocalDate?,
+    val endsOn: LocalDate?,
+    val typeId: Long?,
+    val typeName: String?,
+    val visitDiagnosisId: Long?,
+    val diagnosisName: String?,
+    val orderedOn: LocalDate?,
+    val performedOn: LocalDate?,
+    val legacy: Boolean,
+) {
+    val subject: String get() = typeName ?: requireNotNull(instructions)
+    val isProcedure: Boolean get() = kind == PrescriptionKind.PROCEDURE
 }

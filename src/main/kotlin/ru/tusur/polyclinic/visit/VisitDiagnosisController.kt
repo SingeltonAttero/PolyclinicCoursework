@@ -65,7 +65,7 @@ class VisitDiagnosisController(
             if (visitDiagnoses.removeFromVisit(visitId, id) == 0) throw ResponseStatusException(HttpStatus.NOT_FOUND)
         } catch (error: DataIntegrityViolationException) {
             if (!error.isForeignKeyViolation()) throw error
-            redirect.addFlashAttribute("visitError", "К диагнозу привязаны медпроцедуры. Сначала измените или удалите эти назначения.")
+            redirect.addFlashAttribute("visitError", "К диагнозу привязаны лекарства или медпроцедуры. Сначала измените или удалите эти назначения.")
             return "redirect:/visits/$visitId"
         }
         redirect.addFlashAttribute("visitStatus", "Диагноз убран из приёма.")

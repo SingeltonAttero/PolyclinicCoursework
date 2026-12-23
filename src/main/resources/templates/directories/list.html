@@ -23,6 +23,7 @@
                 <li th:each="entry : ${entries}">
                     <div>
                         <p class="directory-entry-title" th:text="${entry.title}"></p>
+                        <p class="field-hint" th:if="${kind.clinicalCatalog or kind.slug == 'diagnoses'}" th:text="|Код ${entry.id}|"></p>
                         <p class="field-hint" th:unless="${entry.detail.isEmpty()}" th:text="${entry.detail}"></p>
                     </div>
                     <div class="inline-actions">

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.tusur.polyclinic.directory.DirectoryService
 import ru.tusur.polyclinic.web.DeleteConfirmation
 import ru.tusur.polyclinic.web.isForeignKeyViolation
 
@@ -25,7 +26,7 @@ import ru.tusur.polyclinic.web.isForeignKeyViolation
 class PrescriptionController(
     private val visits: VisitRepository,
     private val prescriptions: PrescriptionRepository,
-    private val serviceTypes: ServiceTypeRepository,
+    private val directories: DirectoryService,
     private val visitDiagnoses: VisitDiagnosisRepository,
 ) {
     @InitBinder("prescriptionForm")
@@ -37,10 +38,11 @@ class PrescriptionController(
     fun newPrescription(
         @PathVariable visitId: Long,
         @RequestParam(defaultValue = "false") procedure: Boolean,
+        @RequestParam(required = false) kind: PrescriptionKind?,
         model: Model,
     ): String {
         model.addAttribute("prescriptionForm", PrescriptionForm())
-        return showForm(visits.requireVisit(visitId), null, procedure, model)
+        return showForm(visits.requireVisit(visitId), null, requestedKind(kind, procedure), model)
     }
 
     @GetMapping("/{id}/edit")
@@ -48,18 +50,21 @@ class PrescriptionController(
         val visit = visits.requireVisit(visitId)
         val prescription = requirePrescription(visitId, id)
         model.addAttribute("prescriptionForm", PrescriptionForm.from(prescription))
-        return showForm(visit, id, prescription.isProcedure, model)
+        return showForm(visit, id, prescription.kind, model)
     }
 
     @PostMapping
     fun createPrescription(
         @PathVariable visitId: Long,
         @RequestParam(defaultValue = "false") procedure: Boolean,
+        @RequestParam(required = false) kind: PrescriptionKind?,
         @Valid @ModelAttribute("prescriptionForm") form: PrescriptionForm,
         errors: BindingResult,
         model: Model,
         redirect: RedirectAttributes,
-    ): String = savePrescription(visits.requireVisit(visitId), null, procedure, form, errors, model, redirect)
+    ): String = savePrescription(
+        visits.requireVisit(visitId), null, requestedKind(kind, procedure, form.serviceTypeId), form, errors, model, redirect,
+    )
 
     @PostMapping("/{id}/edit")
     fun updatePrescription(
@@ -72,18 +77,17 @@ class PrescriptionController(
     ): String {
         val visit = visits.requireVisit(visitId)
         val prescription = requirePrescription(visitId, id)
-        return savePrescription(visit, id, prescription.isProcedure, form, errors, model, redirect)
+        return savePrescription(visit, id, prescription.kind, form, errors, model, redirect)
     }
 
     @GetMapping("/{id}/delete")
     fun confirmDelete(@PathVariable visitId: Long, @PathVariable id: Long, model: Model): String {
         val prescription = requirePrescription(visitId, id)
-        val subject = if (prescription.isProcedure) prescription.serviceType?.name else prescription.instructions
         model.addAttribute(
             "confirmation",
             DeleteConfirmation(
                 title = if (prescription.isProcedure) "Удалить медпроцедуру?" else "Удалить назначение?",
-                subject = requireNotNull(subject),
+                subject = prescription.subject,
                 action = "/visits/$visitId/prescriptions/$id/delete",
                 cancelUrl = "/visits/$visitId",
                 context = "Приём № $visitId",
@@ -94,7 +98,8 @@ class PrescriptionController(
 
     @PostMapping("/{id}/delete")
     fun deletePrescription(@PathVariable visitId: Long, @PathVariable id: Long, redirect: RedirectAttributes): String {
-        if (prescriptions.deleteFromVisit(visitId, id) == 0) throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        val prescription = requirePrescription(visitId, id)
+        if (!prescriptions.delete(visitId, id, prescription.kind)) throw ResponseStatusException(HttpStatus.NOT_FOUND)
         redirect.addFlashAttribute("visitStatus", "Назначение удалено.")
         return "redirect:/visits/$visitId"
     }
@@ -102,67 +107,58 @@ class PrescriptionController(
     private fun savePrescription(
         visit: Visit,
         id: Long?,
-        procedure: Boolean,
+        kind: PrescriptionKind,
         form: PrescriptionForm,
         errors: BindingResult,
         model: Model,
         redirect: RedirectAttributes,
     ): String {
-        form.validate(procedure, errors)
+        form.validate(kind, errors)
         val visitId = requireNotNull(visit.id)
-        val serviceType = form.serviceTypeId?.let { serviceTypes.findByIdAndCategory(it, serviceCategory(procedure)) }
-        if (form.serviceTypeId != null && serviceType == null) {
+        val typeId = form.serviceTypeId
+        val catalog = kind.catalog
+        if (catalog != null && typeId != null && !directories.contains(catalog, typeId)) {
             errors.rejectValue("serviceTypeId", "prescriptionForm.serviceTypeId.notFound")
         }
-        val diagnosisId = form.visitDiagnosisId.takeIf { procedure }
-        val diagnosis = diagnosisId?.let { visitDiagnoses.findByIdAndVisit_Id(it, visitId) }
-        if (diagnosisId != null && diagnosis == null) {
+        val diagnosisId = form.visitDiagnosisId
+        if (kind.diagnosisRequired && diagnosisId != null && visitDiagnoses.findByIdAndVisit_Id(diagnosisId, visitId) == null) {
             errors.rejectValue("visitDiagnosisId", "prescriptionForm.visitDiagnosisId.notFound")
         }
-        if (errors.hasErrors()) return showForm(visit, id, procedure, model)
+        if (errors.hasErrors()) return showForm(visit, id, kind, model)
 
-        val prescription = Prescription(
-            visit = visit,
-            instructions = form.instructions,
-            startsOn = form.startsOn.takeUnless { procedure },
-            endsOn = form.endsOn.takeUnless { procedure },
-            serviceType = serviceType,
-            visitDiagnosis = diagnosis,
-            prescribedOn = form.prescribedOn.takeIf { procedure },
-            performedOn = form.performedOn.takeIf { procedure },
-            id = id,
-        )
         try {
-            prescriptions.saveAndFlush(prescription)
+            if (!prescriptions.save(visitId, id, kind, form)) {
+                errors.reject("prescriptionForm.referencesChanged")
+            }
         } catch (error: DataIntegrityViolationException) {
             if (!error.isForeignKeyViolation()) throw error
             errors.reject("prescriptionForm.referencesChanged")
-            return showForm(visits.requireVisit(visitId), id, procedure, model)
         }
-        redirect.addFlashAttribute("visitStatus", if (procedure) "Медпроцедура сохранена." else "Назначение сохранено.")
+        if (errors.hasErrors()) return showForm(visits.requireVisit(visitId), id, kind, model)
+
+        redirect.addFlashAttribute("visitStatus", kind.savedMessage)
         return "redirect:/visits/$visitId"
     }
 
-    private fun requirePrescription(visitId: Long, id: Long): Prescription = prescriptions.findByIdAndVisit_Id(id, visitId)
+    private fun requirePrescription(visitId: Long, id: Long): Prescription = prescriptions.find(visitId, id)
         ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
-    private fun showForm(visit: Visit, id: Long?, procedure: Boolean, model: Model): String {
+    private fun showForm(visit: Visit, id: Long?, kind: PrescriptionKind, model: Model): String {
         model.addAttribute("visit", visit)
         model.addAttribute("prescriptionId", id)
-        model.addAttribute("procedure", procedure)
-        model.addAttribute("formTitle", when {
-            procedure && id == null -> "Назначить медпроцедуру"
-            procedure -> "Редактирование медпроцедуры"
-            id == null -> "Новое назначение"
-            else -> "Редактирование назначения"
-        })
-        model.addAttribute("serviceTypes", serviceTypes.findAllByCategoryOrderByNameAsc(serviceCategory(procedure)))
-        if (procedure) {
+        model.addAttribute("kind", kind)
+        model.addAttribute("formTitle", if (id == null) kind.createLabel else kind.editLabel)
+        kind.catalog?.let { model.addAttribute("serviceTypes", directories.entries(it)) }
+        if (kind.diagnosisRequired) {
             model.addAttribute("visitDiagnoses", visitDiagnoses.findAllByVisit_IdOrderByIdAsc(requireNotNull(visit.id)))
         }
         return "visits/prescription-form"
     }
 
-    private fun serviceCategory(procedure: Boolean): ServiceCategory =
-        if (procedure) ServiceCategory.PROCEDURE else ServiceCategory.ANALYSIS
+    private fun requestedKind(kind: PrescriptionKind?, procedure: Boolean, serviceTypeId: Long? = null): PrescriptionKind =
+        kind ?: when {
+            procedure -> PrescriptionKind.PROCEDURE
+            serviceTypeId != null -> PrescriptionKind.ANALYSIS
+            else -> PrescriptionKind.RECOMMENDATION
+        }
 }

@@ -24,18 +24,23 @@ class PrescriptionForm {
     @field:DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     var performedOn: LocalDate? = null
 
-    fun validate(procedure: Boolean, errors: BindingResult) {
+    fun validate(kind: PrescriptionKind, errors: BindingResult) {
         fun requireField(field: String, missing: Boolean) {
             if (missing && !errors.hasFieldErrors(field)) errors.rejectValue(field, "prescriptionForm.$field.required")
         }
-        if (procedure) {
+        if (kind.catalog != null) {
             requireField("serviceTypeId", serviceTypeId == null)
+        }
+        if (kind.diagnosisRequired) {
             requireField("visitDiagnosisId", visitDiagnosisId == null)
             requireField("prescribedOn", prescribedOn == null)
-            validateDates("prescribedOn", prescribedOn, "performedOn", performedOn, errors)
         } else {
             requireField("instructions", instructions.isNullOrBlank())
             validateDates("startsOn", startsOn, "endsOn", endsOn, errors)
+        }
+        if (kind != PrescriptionKind.RECOMMENDATION) {
+            val performed = performedOn.takeIf { kind == PrescriptionKind.PROCEDURE }
+            validateDates("prescribedOn", prescribedOn, "performedOn", performed, errors)
         }
     }
 
@@ -55,9 +60,9 @@ class PrescriptionForm {
             instructions = prescription.instructions
             startsOn = prescription.startsOn
             endsOn = prescription.endsOn
-            serviceTypeId = prescription.serviceType?.id
-            visitDiagnosisId = prescription.visitDiagnosis?.id
-            prescribedOn = prescription.prescribedOn
+            serviceTypeId = prescription.typeId
+            visitDiagnosisId = prescription.visitDiagnosisId
+            prescribedOn = prescription.orderedOn
             performedOn = prescription.performedOn
         }
     }

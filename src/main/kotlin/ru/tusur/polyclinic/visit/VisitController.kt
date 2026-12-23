@@ -116,9 +116,11 @@ class VisitController(
     fun visit(@PathVariable id: Long, model: Model): String {
         model.addAttribute("visit", visits.requireVisit(id))
         model.addAttribute("diagnoses", visitDiagnoses.findAllByVisit_IdOrderByIdAsc(id))
-        val (procedures, otherPrescriptions) = prescriptions.findAllByVisit_IdOrderByIdAsc(id).partition { it.isProcedure }
-        model.addAttribute("prescriptions", otherPrescriptions)
-        model.addAttribute("procedures", procedures)
+        val assignments = prescriptions.findForVisit(id)
+        model.addAttribute("recommendations", assignments.filter { it.kind == PrescriptionKind.RECOMMENDATION })
+        model.addAttribute("analysisOrders", assignments.filter { it.kind == PrescriptionKind.ANALYSIS })
+        model.addAttribute("medications", assignments.filter { it.kind == PrescriptionKind.MEDICATION })
+        model.addAttribute("procedures", assignments.filter { it.kind == PrescriptionKind.PROCEDURE })
         return "visits/card"
     }
 

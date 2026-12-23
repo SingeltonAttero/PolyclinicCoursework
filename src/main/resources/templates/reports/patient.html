@@ -89,6 +89,15 @@
                     </dl>
                 </section>
             </section>
+            <section class="report-history" aria-labelledby="report-analysis-title">
+                <h2 id="report-analysis-title">Проведённые анализы</h2>
+                <p class="field-hint" th:if="${analyses.isEmpty()}">Результатов анализов пока нет.</p>
+                <ul class="outcome-list" th:unless="${analyses.isEmpty()}">
+                    <li th:each="analysis : ${analyses}">
+                        <div th:replace="~{patients/analysis-fragments :: details(${analysis})}"></div>
+                    </li>
+                </ul>
+            </section>
         </article>
     </main>
 </body>

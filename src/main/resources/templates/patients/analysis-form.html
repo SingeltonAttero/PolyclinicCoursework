@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Результат анализа · Поликлиника</title>
+    <link rel="stylesheet" th:href="@{/clinic.css}" href="/clinic.css">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main>
+        <h1 th:text="${analysisId == null ? 'Внести результат анализа' : 'Редактировать результат анализа'}"></h1>
+        <p class="intro" th:text="|${patient.fullName} · Карточка № ${patient.id}|"></p>
+        <form class="panel" method="post" th:object="${analysisForm}"
+              th:action="${analysisId == null} ? @{/patients/{patientId}/analyses(patientId=${patient.id})} : @{/patients/{patientId}/analyses/{id}/edit(patientId=${patient.id},id=${analysisId})}"
+              novalidate>
+            <section class="error-summary" th:if="${#fields.hasErrors('*')}" tabindex="-1" autofocus
+                     role="alert" aria-labelledby="error-title">
+                <h2 id="error-title">Проверьте данные</h2>
+                <ul>
+                    <li th:each="error : ${#fields.detailedErrors()}">
+                        <span th:if="${error.global}" th:text="${error.message}"></span>
+                        <a th:unless="${error.global}" th:href="|#${error.fieldName}|" th:text="${error.message}"></a>
+                    </li>
+                </ul>
+            </section>
+            <div class="field-grid">
+                <div th:replace="~{directories/fragments :: selection('analysisTypeId', 'Вид анализа', 'Выберите вид анализа', ${analysisTypes})}"></div>
+                <div th:replace="~{visits/prescription-fragments :: date('performedOn', 'Дата проведения', true)}"></div>
+                <div th:replace="~{directories/fragments :: paragraph('result', 'Результат анализа', true)}"></div>
+            </div>
+            <div class="actions">
+                <button class="button" type="submit">Сохранить результат</button>
+                <a class="secondary-link" th:href="@{/patients/{id}(id=${patient.id})}">К карточке пациента</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
